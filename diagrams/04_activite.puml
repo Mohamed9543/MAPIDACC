@@ -1,22 +1,32 @@
 @startuml SmartIrrig_Activite
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 skinparam monochrome true
 skinparam shadowing false
+skinparam defaultFontName Arial
 skinparam defaultFontSize 14
 skinparam ArrowFontSize 13
 skinparam ArrowThickness 2
 skinparam ActivityBorderThickness 2
+skinparam ActivityFontSize 14
+skinparam ActivityDiamondFontSize 13
 skinparam nodesep 50
 skinparam ranksep 60
 
-title SmartIrrig — Diagramme d'Activites
+title SmartIrrig — Diagramme d'Activités
 
 start
 
 :Ouvrir l'application;
 
-if (Possede un compte ?) then (Non)
+if (Possède un compte ?) then (Non)
   :S'inscrire;
+  :Confirmer l'email;
 endif
 
 if (Connexion Google ?) then (Oui)
@@ -25,30 +35,31 @@ else (Non)
   :Saisir email et mot de passe;
   if (Identifiants valides ?) then (Non)
     :Afficher erreur;
-    if (Mot de passe oublie ?) then (Oui)
+    if (Mot de passe oublié ?) then (Oui)
       :Recevoir code par email;
-      :Reinitialiser le mot de passe;
+      :Réinitialiser le mot de passe;
+      :Saisir nouveaux identifiants;
     else (Non)
       stop
     endif
   endif
 endif
 
-:Acceder au tableau de bord;
+:Accéder au tableau de bord;
 
 if (Profil Administrateur ?) then (Oui)
 
   fork
-    :Gerer les utilisateurs;
+    :Gérer les utilisateurs;
   fork again
-    :Gerer la base Kc FAO-56;
+    :Gérer la base Kc FAO-56;
   fork again
-    :Gerer les messages;
+    :Gérer les messages;
   end fork
 
 else (Non)
 
-  if (Aucune culture enregistree ?) then (Oui)
+  if (Aucune culture enregistrée ?) then (Oui)
     :Ajouter une culture;
   endif
 
@@ -57,7 +68,7 @@ else (Non)
   fork again
     :Consulter et enregistrer\nune fertilisation;
   fork again
-    :Consulter la meteo;
+    :Consulter la météo;
   fork again
     :Interroger l'assistant IA;
   fork again
@@ -66,7 +77,7 @@ else (Non)
 
 endif
 
-:Se deconnecter;
+:Se déconnecter;
 
 stop
 

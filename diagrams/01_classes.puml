@@ -1,139 +1,206 @@
-@startuml SmartIrrig_Diagramme_Classes
+@startuml SmartIrrig_Classes
+
+' ═══════════════════════════════════════════════════════
+' FORMAT PRÉSENTATION — lisible sur slide / impression A3
+' ═══════════════════════════════════════════════════════
+scale max 3800*2600
+skinparam dpi 150
 
 skinparam classAttributeIconSize 0
 skinparam monochrome true
 skinparam shadowing false
-skinparam defaultFontSize 14
-skinparam ArrowFontSize 13
+skinparam defaultFontName Arial
+skinparam defaultFontSize 20
+skinparam classFontSize 22
+skinparam classFontStyle bold
+skinparam ArrowFontSize 17
 skinparam ArrowThickness 2
 skinparam classBorderThickness 2
-skinparam nodesep 55
-skinparam ranksep 75
+skinparam classBackgroundColor White
+skinparam classBorderColor Black
+skinparam nodesep 45
+skinparam ranksep 60
+skinparam padding 8
 
-class User {
-  - _id : ObjectId
-  - firstName : String
-  - lastName : String
-  - email : String
-  - password : String
-  - address : String
-  - isActive : Boolean
-  - googleId : String
+title SmartIrrig — Diagramme de Classes
+
+' ══════════════════════════════════════════════
+' RANGÉE 1 — Services (haut)
+' ══════════════════════════════════════════════
+
+together {
+  class AIService {
+    - GROQ_API_KEY : String
+    - GROQ_MODEL : String
+    --
+    + buildUserContext(userId, city) : Object
+    + detectMessageLanguage(text) : String
+    + chat(message, conversationId) : Object
+  }
+
+  class TTSService {
+    - ELEVENLABS_API_KEY : String
+    - ELEVENLABS_VOICE_ID : String
+    --
+    + synthesize(text) : Buffer
+  }
+
+  class WeatherService {
+    + getLatestWeather(city) : Weather
+    + saveWeatherData(city) : Weather
+    + calculateET0(data) : Number
+  }
+
+  class Weather {
+    - location : Object
+    - date : Date
+    - temperature : Object
+    - humidity : Object
+    - wind : Object
+    - et0 : Number (mm/j)
+    - description : String
+  }
 }
 
-class Admin {
-  - _id : ObjectId
-  - email : String
-  - password : String
-  - fullName : String
+' ══════════════════════════════════════════════
+' RANGÉE 2 — Entités principales (milieu)
+' ══════════════════════════════════════════════
+
+together {
+  class Admin {
+    - email : String
+    - fullName : String
+    - createdAt : Date
+    --
+    - password : String {hashed}
+    + comparePassword(pwd) : Boolean
+  }
+
+  class User {
+    - firstName : String
+    - lastName : String
+    - email : String
+    - address : String
+    - isActive : Boolean
+    - googleId : String
+    - createdAt : Date
+    --
+    - password : String {hashed}
+    + getFullName() : String
+    + comparePassword(pwd) : Boolean
+  }
+
+  class Culture {
+    - userId : ObjectId
+    - nom : String
+    - variete : String
+    - typeCulture : String
+    - region : String
+    - surface : Number (m²)
+    - typeSol : String
+    - datePlantation : Date
+    - kcActuel : Number
+    - stadeActuel : String
+    - stockEauMm : Number (mm)
+    - createdAt : Date
+  }
 }
 
-class Culture {
-  - _id : ObjectId
-  - userId : ObjectId
-  - nom : String
-  - variete : String
-  - parcelle : String
-  - region : String
-  - surface : Number
-  - nombreArbres : Number
-  - typeSol : String
-  - modeIrrigation : String
-  - datePlantation : Date
-  - kcActuel : Number
-  - stadeActuel : String
-  - debitGoutteur : Number
-  - nbGoutteursParArbre : Number
+' ══════════════════════════════════════════════
+' RANGÉE 3 — Domaine métier (bas)
+' ══════════════════════════════════════════════
+
+together {
+  class Message {
+    - userId : ObjectId
+    - senderName : String
+    - senderEmail : String
+    - subject : String
+    - body : String
+    - readAt : Date
+    - replyBody : String
+    - createdAt : Date
+  }
+
+  class Irrigation {
+    - cultureId : ObjectId
+    - date : Date
+    - mode : String
+    - volume : Number (L)
+    - duree : Number (min)
+    - et0 : Number (mm/j)
+    - etc : Number (mm/j)
+    - kc : Number
+    - rfu : Number (mm)
+    - frequenceJours : Number
+    - prochaineDate : Date
+  }
+
+  class Fertilisation {
+    - cultureId : ObjectId
+    - date : Date
+    - produit : String
+    - typeProduit : String
+    - dose : Number
+    - modeApplication : String
+    - stadeApplication : String
+    - frequenceJours : Number
+    - prochaineDate : Date
+  }
+
+  class KC {
+    - culture : String
+    - variete : String
+    - type : String
+    - kcMoyen : Number
+    - stades : [Object]
+    - source : String
+  }
 }
 
-class Irrigation {
-  - _id : ObjectId
-  - userId : ObjectId
-  - cultureId : ObjectId
-  - volume : Number
-  - duration : Number
-  - date : Date
-  - mode : String
-  - et0 : Number
-  - etc : Number
-  - kc : Number
-  - frequenceJours : Number
-  - prochaineDate : Date
-}
+' ══════════════════════════════════════════════
+' LIENS CACHÉS — ordre horizontal par rangée
+' ══════════════════════════════════════════════
 
-class Fertilisation {
-  - _id : ObjectId
-  - userId : ObjectId
-  - cultureId : ObjectId
-  - produit : String
-  - quantite : Number
-  - date : Date
-  - frequenceJours : Number
-  - prochaineDate : Date
-}
+' Rangée 1
+AIService     -[hidden]r- TTSService
+TTSService    -[hidden]r- WeatherService
+WeatherService -[hidden]r- Weather
 
-class KC {
-  - _id : ObjectId
-  - culture : String
-  - variete : String
-  - kcIni : Number
-  - kcMid : Number
-  - kcEnd : Number
-  - stades : Object
-  - source : String
-}
+' Rangée 2
+Admin -[hidden]r- User
+User  -[hidden]r- Culture
 
-class Weather {
-  - _id : ObjectId
-  - temperature : Object
-  - humidity : Object
-  - wind : Object
-  - et0 : Number
-  - description : String
-  - date : Date
-}
+' Rangée 3
+Message      -[hidden]r- Irrigation
+Irrigation   -[hidden]r- Fertilisation
+Fertilisation -[hidden]r- KC
 
-class Message {
-  - _id : ObjectId
-  - userId : ObjectId
-  - senderEmail : String
-  - subject : String
-  - body : String
-  - isRead : Boolean
-  - reply : String
-  - createdAt : Date
-}
+' Ordre vertical (rangée 1 → 2 → 3)
+AIService -[hidden]d- Admin
+User      -[hidden]d- Message
+Culture   -[hidden]d- Irrigation
 
-class WeatherService {
-  + getLatestWeather(city) : Weather
-  + calculateET0(data) : Number
-}
+' ══════════════════════════════════════════════
+' RELATIONS
+' ══════════════════════════════════════════════
 
-class AIService {
-  + buildUserContext(userId, city) : Object
-  + detectLanguage(text) : String
-  + chat(message, conversationId) : Object
-}
+Admin ..> User    : administre
+Admin ..> KC      : gère
+Admin ..> Message : gère
 
-class TTSService {
-  + synthesize(text) : Buffer
-}
+User   "1" *-- "0..*" Culture   : possède
+User   "1" *-- "0..*" Message   : envoie
 
-User "1" --o{ "0..*" Culture : possede
-User "1" --o{ "0..*" Irrigation : effectue
-User "1" --o{ "0..*" Message : envoie
-Culture "1" --o{ "0..*" Irrigation : recoit
-Culture "1" --o{ "0..*" Fertilisation : recoit
-Culture }o..o| "1" KC : reference
+Culture "1" *-- "0..*" Irrigation    : reçoit
+Culture "1" *-- "0..*" Fertilisation : reçoit
+Culture "0..*" ..> "1" KC            : référence
 
-WeatherService ..> Weather : gere
+AIService ..> Culture        : consulte
+AIService ..> Irrigation     : consulte
 AIService ..> WeatherService : utilise
-AIService ..> Culture : consulte
-AIService ..> Irrigation : consulte
-AIService ..> TTSService : declenche
+AIService ..> TTSService     : déclenche
 
-Admin ..> User : administre
-Admin ..> KC : gere
-Admin ..> Message : gere
+WeatherService ..> Weather : gère
 
 @enduml

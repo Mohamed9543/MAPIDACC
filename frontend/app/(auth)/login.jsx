@@ -310,7 +310,7 @@ function LoginForm({ t, isRTL }) {
   return (
     <View>
       <ErrorBox message={fieldError} />
-      <FieldLabel text={t("signup.emailLabel")} isRTL={isRTL} />
+      <FieldLabel text={t("login.emailLabel")} isRTL={isRTL} />
       <FieldInput
         placeholder="votre@email.com"
         value={email}
@@ -321,7 +321,7 @@ function LoginForm({ t, isRTL }) {
         isRTL={isRTL}
 
       />
-      <FieldLabel text={t("signup.passwordLabel")} isRTL={isRTL} />
+      <FieldLabel text={t("login.passwordLabel")} isRTL={isRTL} />
       <FieldInput
         placeholder="........"
         value={password}

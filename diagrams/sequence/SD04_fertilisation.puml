@@ -1,5 +1,11 @@
 @startuml SD04_Fertilisation_FAO56
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontSize 15
@@ -28,11 +34,6 @@ API -> DB : Fertilisation.find({ cultureId: $in })
 API --> App : historique fertilisations
 App -> App : Charge recommandations FAO-56\npour cultures sans historique
 App --> U : Calendrier mensuel
-
-== Consultation ==
-
-U -> App : Selectionne une culture
-App --> U : Produit, dose (kg/ha), prochaine date
 
 == Enregistrement ==
 

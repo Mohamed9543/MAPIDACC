@@ -108,6 +108,12 @@ const SPEECH_PITCH = {
   "en-US": 1.0,
 };
 
+// ── Voix arabe préférée sur le web (laisser vide = sélection automatique) ─────
+// Pour changer : mettez le nom EXACT de la voix (copié depuis la console F12)
+// Ex: "Microsoft Hamed Online (Natural) - Arabic (Egypt)"
+// Ex: "Microsoft Zariyah Online (Natural) - Arabic (Saudi Arabia)"
+const PREFERRED_ARABIC_VOICE_WEB = ""; // ← mettre le nom ici si souhaité
+
 // ── Web TTS via SpeechSynthesis ───────────────────────────────────────────────
 let _webVoicesCache = null;
 function loadWebVoices() {
@@ -133,8 +139,8 @@ async function webSpeak(text, langCode, { rate = 0.92, pitch = 1.0, onDone, onEr
 
   let matched;
   if (isAr) {
-    // Priorité pour l'arabe : voix Neural Microsoft (Natural) > Google > toute voix arabe
     matched =
+      (PREFERRED_ARABIC_VOICE_WEB && voices.find((v) => v.name === PREFERRED_ARABIC_VOICE_WEB)) ||
       voices.find((v) => v.lang?.startsWith("ar") && /natural/i.test(v.name)) ||
       voices.find((v) => v.lang?.startsWith("ar") && /microsoft/i.test(v.name) && /online/i.test(v.name)) ||
       voices.find((v) => v.lang?.startsWith("ar") && /microsoft/i.test(v.name)) ||

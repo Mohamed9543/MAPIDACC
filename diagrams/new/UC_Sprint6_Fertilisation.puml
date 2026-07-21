@@ -1,4 +1,11 @@
 @startuml UC_Sprint6_Fertilisation
+
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title UC — Sprint 6 : Fertilisation (FAO-56)
 skinparam backgroundColor white
 skinparam defaultFontName Arial
@@ -28,7 +35,7 @@ rectangle "Sprint 6 — Fertilisation (FAO-56)" {
   usecase "Consulter le calendrier FAO-56" as UC1
   usecase "Enregistrer une fertilisation" as UC2
   usecase "Afficher le programme complet" as UC3
-  usecase "Exporter le programme (PDF)" as UC4
+  usecase "Exporter le programme (CSV)" as UC4
 
 }
 

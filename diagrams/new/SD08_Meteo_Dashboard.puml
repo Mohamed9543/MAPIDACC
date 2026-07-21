@@ -1,5 +1,11 @@
 @startuml SD08_Meteo_Dashboard
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title SD08 — Meteo & Tableau de Bord
 
 skinparam monochrome true
@@ -48,7 +54,7 @@ App --> U : Previsions 5 jours
 U -> App : Accede au tableau de bord
 App -> Weather : GET /api/weather?city={ville}
 Weather --> App : meteo + ET0
-App -> IR : GET /api/irrigation/needs
+App -> IR : GET /api/irrigation/calculate-needs/:cultureId
 IR --> App : { etcValues, volumes, nextIrrigDates }
 App -> FR : GET /api/fertilisation
 FR --> App : { prochaines echeances }

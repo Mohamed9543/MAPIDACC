@@ -18,7 +18,13 @@
       "Bash(git merge *)",
       "Bash(git stash *)",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(git checkout *)",
+      "Bash(dir \"c:\\\\Users\\\\HAMA\\\\OneDrive\\\\Desktop\\\\PFE-main\" /b)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\HAMA\\\\OneDrive\\\\Desktop\\\\PFE-main\" -Recurse -Depth 2)",
+      "PowerShell(cd \"c:\\\\Users\\\\HAMA\\\\OneDrive\\\\Desktop\\\\PFE-main\"; git add frontend/app/\\(tabs\\)/cultures.jsx frontend/app/\\(tabs\\)/irrigation.jsx frontend/constants/translations.js frontend/hooks/useCultureForm.js frontend/hooks/useIrrigationData.js frontend/hooks/useCultures.js frontend/api/auth.js frontend/assets/smartirrig_app_icon.svg)",
+      "PowerShell(cd \"c:\\\\Users\\\\HAMA\\\\OneDrive\\\\Desktop\\\\PFE-main\"; git add frontend/app/\\(tabs\\)/irrigation.jsx frontend/app/\\(tabs\\)/contact.jsx frontend/hooks/useCultures.js; git status --short)",
+      "Bash(adb version *)"
     ],
     "additionalDirectories": [
       "c:\\Users\\HAMA\\OneDrive\\Desktop\\PFE-main\\frontend\\app\\(tabs)"

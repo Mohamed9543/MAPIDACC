@@ -1,4 +1,11 @@
 @startuml UC_Sprint5_Historique
+
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title UC — Sprint 5 : Historique & Visualisation
 skinparam backgroundColor white
 skinparam defaultFontName Arial
@@ -26,11 +33,9 @@ actor Utilisateur as U
 
 rectangle "Sprint 5 — Historique & Visualisation" {
   usecase "Consulter l'historique\nd'irrigation (paginé)" as UC1
-  usecase "Consulter le détail\nd'une entrée" as UC5
   usecase "Exporter en CSV" as UC6
 }
 
 U --> UC1
-U --> UC5
 U --> UC6
 @enduml

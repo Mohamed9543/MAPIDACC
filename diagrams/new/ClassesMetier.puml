@@ -1,5 +1,11 @@
 @startuml ClassesMetier
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title Diagramme de Classes Metier — SmartIrrig
 
 skinparam classAttributeIconSize 0
@@ -101,7 +107,6 @@ class Message {
   - subject : String
   - body : String
   - isRead : Boolean
-  - reply : String
 }
 
 User "1" --o{ "0..*" Culture       : possede

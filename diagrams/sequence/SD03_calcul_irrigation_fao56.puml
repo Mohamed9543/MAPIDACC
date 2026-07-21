@@ -1,5 +1,11 @@
 @startuml SD03_Calcul_Irrigation_FAO56
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontSize 15
@@ -22,7 +28,7 @@ database "MongoDB" as DB
 == Chargement Irrigation ==
 
 U -> App : Ouvre onglet "Irrigation"
-App -> API : GET /api/irrigation/needs
+App -> API : GET /api/irrigation/calculate-needs/:cultureId
 API -> DB : Culture.find({ userId }).populate('kc')
 DB --> API : cultures avec Kc
 API -> WS : getLatestWeather(city)
@@ -60,7 +66,7 @@ App --> U : Irrigation enregistree
 == Historique ==
 
 U -> App : Ouvre onglet "Historique"
-App -> API : GET /api/irrigation/history?limit=50
+App -> API : GET /api/irrigation?limit=50
 API -> DB : Irrigation.find({ userId }).sort({ date: -1 })
 API --> App : { data: [...irrigations] }
 App --> U : Liste chronologique

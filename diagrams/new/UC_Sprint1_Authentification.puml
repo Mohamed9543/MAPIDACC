@@ -1,4 +1,11 @@
 @startuml UC_Sprint1_Authentification
+
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title UC — Sprint 1 : Authentification & Gestion Utilisateur
 skinparam backgroundColor white
 skinparam defaultFontName Arial
@@ -27,9 +34,7 @@ actor "Google\nOAuth 2.0" as G
 
 rectangle "Sprint 1 — Authentification" {
   usecase "S'inscrire\n(email + mot de passe)" as UC1
-  usecase "Valider le formulaire" as UC1a
   usecase "Se connecter par email" as UC2
-  usecase "Vérifier les identifiants" as UC2a
   usecase "Se connecter via Google" as UC3
   usecase "Réinitialiser le mot de passe\n(OTP par email)" as UC4
   usecase "Vérifier le code OTP" as UC4a
@@ -38,9 +43,7 @@ rectangle "Sprint 1 — Authentification" {
 }
 
 U --> UC1
-UC1 ..> UC1a : <<include>>
 U --> UC2
-UC2 ..> UC2a : <<include>>
 U --> UC3
 UC3 --> G
 U --> UC4

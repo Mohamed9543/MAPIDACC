@@ -1,4 +1,11 @@
 @startuml UC_Sprint7_Admin_IA
+
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title UC — Sprint 7 : Interface Admin & Assistant IA
 skinparam backgroundColor white
 skinparam defaultFontName Arial
@@ -37,7 +44,6 @@ rectangle "Sprint 7 — Admin & Chatbot IA" {
   usecase "Consulter le tableau de bord\nadmin (statistiques globales)" as UC6
   usecase "Gérer la base Kc\n(KCReference)" as UC7
   usecase "Consulter les messages\nreçus" as UC8
-  usecase "Répondre à un message" as UC8a
 }
 
 U --> UC1
@@ -51,5 +57,4 @@ A --> UC5
 A --> UC6
 A --> UC7
 A --> UC8
-UC8 ..> UC8a : <<extend>>
 @enduml

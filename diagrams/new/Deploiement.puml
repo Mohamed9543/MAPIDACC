@@ -1,5 +1,11 @@
 @startuml SmartIrrig_Deploiement
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title SmartIrrig — Diagramme de Deploiement
 
 skinparam monochrome true
@@ -28,10 +34,10 @@ database "MongoDB Atlas\n(Cluster M0)" as MongoDB {
 
 node "APIs Externes" as External {
   component "OpenWeather API" as OW
-  component "Groq API\n(Llama 3.3-70B)" as Groq
+  component "Groq API\n(Llama 3.1-8b-instant)" as Groq
   component "ElevenLabs TTS" as TTS
   component "Google OAuth 2.0" as GOAuth
-  component "Nodemailer" as Mail
+  component "Brevo API" as Mail
 }
 
 node "Poste Developpeur" as Dev {

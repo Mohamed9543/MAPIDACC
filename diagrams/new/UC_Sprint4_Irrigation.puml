@@ -1,4 +1,11 @@
 @startuml UC_Sprint4_Irrigation
+
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title UC — Sprint 4 : Module Irrigation (FAO-56)
 skinparam backgroundColor white
 skinparam defaultFontName Arial

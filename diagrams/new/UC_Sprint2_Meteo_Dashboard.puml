@@ -1,4 +1,11 @@
 @startuml UC_Sprint2_Meteo_Dashboard
+
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title UC — Sprint 2 : Intégration Météo & Tableau de Bord
 skinparam backgroundColor white
 skinparam defaultFontName Arial

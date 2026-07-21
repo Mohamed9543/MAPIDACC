@@ -1,5 +1,11 @@
 @startuml SD06_Admin_Dashboard
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontSize 15
@@ -15,7 +21,6 @@ title SD06 — Admin Dashboard
 actor "Administrateur" as A
 participant "App Admin" as App
 participant "adminRoutes\n(Express)" as API
-participant "MailService" as Mail
 database "MongoDB" as DB
 
 == Connexion ==
@@ -52,12 +57,10 @@ A -> App : Accede a "Messages"
 App -> API : GET /api/admin/messages
 API -> DB : Message.find().sort({ createdAt: -1 })
 API --> App : liste messages
-A -> App : Lit et repond a un message
+A -> App : Ouvre un message
 App -> API : PATCH /api/admin/messages/:id/read
-App -> API : POST /api/admin/messages/:id/reply { reply }
-API -> Mail : Envoie email a l'expediteur
-API -> DB : Message.update({ reply, isRead: true })
+API -> DB : Message.update({ isRead: true })
 API --> App : 200 { success }
-App --> A : Reponse envoyee
+App --> A : Message marque comme lu
 
 @enduml

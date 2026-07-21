@@ -1,4 +1,11 @@
+```plantuml
 @startuml ArchitectureComposants
+
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
 
 title Diagramme d'Architecture — Services & APIs externes
 
@@ -22,27 +29,26 @@ package "Routes Express (Backend)" {
 
 package "Services" {
   component "WeatherService\n+ getLatestWeather(city)\n+ calculateET0(data)" as WS
-  component "AIService\n+ chat(message, convId)\n+ buildUserContext(userId)" as AIS
-  component "TTSService\n+ synthesize(text)" as TTSS
+  component "AIService\n+ chat(message, convId)\n+ buildUserContext(userId)\n+ tts(text)" as AIS
 }
 
 package "APIs Externes" {
   component "OpenWeather API" as OW
-  component "Groq API\n(Llama 3.3-70B)" as GROQ
+  component "Groq API\n(Llama 3.1-8b-instant)" as GROQ
   component "ElevenLabs TTS" as EL
   component "Google OAuth 2.0" as GOA
-  component "Nodemailer" as MAIL
+  component "Brevo API" as MAIL
 }
 
 WR  --> WS
 AIR --> AIS
-AIR --> TTSS
 
-WS   --> OW
-AIS  --> GROQ
-AIS  --> WS : utilise ET0 + meteo
-TTSS --> EL
-AR   --> GOA
-AR   --> MAIL
+WS  --> OW
+AIS --> GROQ
+AIS --> EL
+AIS --> WS : utilise ET0 + meteo
+AR  --> GOA
+AR  --> MAIL
 
 @enduml
+```

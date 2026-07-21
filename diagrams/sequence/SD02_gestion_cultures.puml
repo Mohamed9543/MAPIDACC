@@ -1,5 +1,11 @@
 @startuml SD02_Gestion_Cultures
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontSize 15

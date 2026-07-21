@@ -365,7 +365,7 @@ export const translations = {
     tabs: { login: "Se connecter", signup: "S'inscrire", admin: "Admin" },
     login: {
       emailLabel: "Entrer l'adresse e-mail", emailPlaceholder: "Votre adresse e-mail",
-      passwordLabel: "Mot de passe", forgotPassword: "Mot de passe oublié ?",
+      passwordLabel: "Entrer votre mot de passe", forgotPassword: "Mot de passe oublié ?",
       loginLoading: "Connexion...", noAccount: "Vous n'avez pas de compte ?",
       fillFields: "Veuillez remplir tous les champs.", invalidEmail: "Adresse e-mail invalide.",
       invalidCredentials: "Email ou mot de passe incorrect.",

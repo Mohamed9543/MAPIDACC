@@ -1,5 +1,11 @@
 @startuml SD09_Historique_Visualisation
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title SD09 — Historique & Visualisation
 
 skinparam monochrome true
@@ -21,7 +27,7 @@ database "MongoDB" as DB
 == Chargement ==
 
 U -> App : Ouvre onglet "Historique"
-App -> IR : GET /api/irrigation/history?limit=50
+App -> IR : GET /api/irrigation?limit=50
 IR -> DB : Irrigation.find({ userId })\n.populate('cultureId').sort({ date: -1 })
 DB --> IR : liste irrigations
 IR --> App : { data: [...irrigations] }
@@ -33,16 +39,9 @@ App --> U : Liste chronologique\n(date, culture, volume, mode)
 
 == Filtrage ==
 
-U -> App : Selectionne une culture
-App -> App : Filtre local par cultureId
+U -> App : Selectionne une culture ou periode (7j / 30j / 3 mois)
+App -> App : Filtre local par cultureId / date
 App --> U : Historique filtre
-
-U -> App : Selectionne periode (7j / 30j / 3 mois)
-App -> IR : GET /api/irrigation/history?from={date}
-IR -> DB : Irrigation.find({ date: { $gte: dateDebut } })
-DB --> IR : irrigations filtrees
-IR --> App : { data: [...irrigations] }
-App --> U : Historique sur la periode
 
 == Visualisation ==
 

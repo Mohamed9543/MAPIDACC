@@ -1,5 +1,11 @@
 @startuml SmartIrrig - Diagrammes de Séquence
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 skinparam monochrome true
 skinparam shadowing false
 
@@ -43,7 +49,7 @@ participant "OpenWeather\nAPI" as OW
 database "MongoDB" as DB
 
 U -> App : Ouvre onglet Irrigation
-App -> API : GET /api/irrigation/needs\nAuthorization: Bearer {token}
+App -> API : GET /api/irrigation/calculate-needs/:cultureId\nAuthorization: Bearer {token}
 API -> DB : Culture.find({userId})
 DB --> API : liste des cultures
 
@@ -69,36 +75,30 @@ App --> U : Affichage recommandations d'irrigation
 newpage
 
 ' ══════════════════════════════════════════════════════
-' SÉQUENCE 3 : Chat IA avec Dify + TTS ElevenLabs
+' SÉQUENCE 3 : Chat IA avec Groq + TTS ElevenLabs
 ' ══════════════════════════════════════════════════════
 
-title [3] Chat IA — Dify + TTS ElevenLabs (Voix Arabe)
+title [3] Chat IA — Groq + TTS ElevenLabs (Voix Arabe)
 
 actor Utilisateur as U
 participant "App Mobile\n(AIChatScreen)" as App
 participant "Backend\n(aiRoutes)" as API
-participant "Dify API\n(chatflow)" as Dify
+participant "Groq API\n(Llama 3.1-8b-instant)" as Groq
 participant "ElevenLabs\nTTS" as EL
 database "MongoDB" as DB
 
 U -> App : Saisit ou dicte un message
 App -> App : Détection langue\n(arabe/français/anglais/turc)
 
-App -> API : POST /api/ai/chat\n{message, conversationId, city}
+App -> API : POST /api/ai/chat\n{message, history, city}
 API -> DB : Culture.find() + Irrigation.find() + Fertilisation.find()
 DB --> API : données utilisateur
 API -> API : buildUserContext()\n+ météo temps réel
 API -> API : detectMessageLanguage()
 
-alt Première question (conversationId vide)
-  API -> Dify : POST /v1/chat-messages\n{query: [CONTEXTE + LANGUE + MSG], conversation_id: ""}
-else Suite de conversation
-  API -> Dify : POST /v1/chat-messages\n{query: [LANGUE + MSG], conversation_id: "xxx"}
-end
-
-Dify --> API : {answer, conversation_id}
-API --> App : {answer, conversationId}
-App -> App : conversationIdRef.current = conversationId\n(persist pour la suite)
+API -> Groq : POST /openai/v1/chat/completions\n{systemPrompt + contexte + historique}
+Groq --> API : {answer}
+API --> App : {answer}
 
 alt Langue = Arabe (mobile)
   App -> API : POST /api/ai/tts\n{text: answer}

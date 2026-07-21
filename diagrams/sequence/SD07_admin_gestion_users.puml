@@ -1,5 +1,11 @@
 @startuml SD07_Admin_Gestion_Utilisateurs
 
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontSize 15
@@ -16,7 +22,6 @@ actor "Administrateur" as A
 participant "App Admin" as App
 participant "adminRoutes\n(Express)" as API
 database "MongoDB" as DB
-participant "EmailService" as Mail
 
 == Liste ==
 
@@ -32,14 +37,13 @@ A -> App : Remplit formulaire nouvel utilisateur
 App -> API : POST /api/admin/users { ...data }
 API -> DB : Verifie email unique
 API -> DB : User.create({ ...data })
-API -> Mail : Email de bienvenue (optionnel)
 API --> App : 201 { success }
 App --> A : Utilisateur cree
 
 == Modifier ==
 
 A -> App : Modifie les champs d'un utilisateur
-App -> API : PATCH /api/admin/users/:id { ...changes }
+App -> API : PUT /api/admin/users/:id { ...changes }
 API -> DB : User.findByIdAndUpdate(:id)
 API --> App : 200 { success }
 App --> A : Modifications sauvegardees

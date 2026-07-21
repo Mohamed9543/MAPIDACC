@@ -1,11 +1,16 @@
 @startuml UC_Sprint3_Cultures
+
+' ══════════════════════════════════════
+' FORMAT A3 PAYSAGE (420 × 297 mm)
+' ══════════════════════════════════════
+scale max 3200*2200
+skinparam dpi 200
+
 title UC — Sprint 3 : Gestion des Cultures
 skinparam backgroundColor white
 skinparam defaultFontName Arial
 skinparam monochrome true
 skinparam shadowing false
-
-' ── Taille pour impression ──────────────
 
 skinparam defaultFontSize 16
 skinparam usecaseFontSize 16
@@ -19,28 +24,28 @@ skinparam ArrowThickness 2
 skinparam nodesep 60
 skinparam ranksep 80
 
-
 left to right direction
 
 actor Utilisateur as U
 
 rectangle "Sprint 3 — Gestion des Cultures" {
-  usecase "Gérer ses cultures" as UC0
-  usecase "Supprimer une culture" as UC4
-  usecase "Modifier une culture" as UC3
-  usecase "Ajouter une culture" as UC2
-  usecase "Consulter ses cultures" as UC1
-  usecase "Saisie culture info" as UC2c
-  usecase "Saisie info du goutteur" as UC2d
-  usecase "Sélectionner le type de sol" as UC2b
+  usecase "Gérer ses cultures"          as UC0
+  usecase "Consulter ses cultures"      as UC1
+  usecase "Ajouter une culture"         as UC2
+  usecase "Supprimer une culture"       as UC4
+  usecase "Sélectionner le type de sol" as UC5
+  usecase "Saisie info du goutteur"     as UC6
+  usecase "Saisie culture info"         as UC7
 }
 
 U --> UC0
-UC0 ..> UC4 : <<include>>
-UC0 ..> UC3 : <<include>>
+
+UC0 ..> UC1 : <<extend>>
+UC0 ..> UC4 : <<extend>>
+
 UC0 ..> UC2 : <<include>>
-UC0 ..> UC1 : <<include>>
-UC2 ..> UC2c : <<include>>
-UC2 ..> UC2d : <<include>>
-UC2 ..> UC2b : <<include>>
+UC2 ..> UC5 : <<include>>
+UC2 ..> UC6 : <<include>>
+UC2 ..> UC7 : <<include>>
+
 @enduml
