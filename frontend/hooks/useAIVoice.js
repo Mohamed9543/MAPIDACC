@@ -129,6 +129,11 @@ function loadWebVoices() {
   });
 }
 
+// Voix arabe résolue une fois puis réutilisée — évite qu'un réordonnancement
+// asynchrone de la liste des voix du navigateur fasse retomber sur une voix
+// masculine à un appel ultérieur.
+let _matchedArabicVoice;
+
 async function webSpeak(text, langCode, { rate = 0.92, pitch = 1.0, onDone, onError } = {}) {
   if (typeof window === "undefined" || !window.speechSynthesis) { onError?.(); return; }
   window.speechSynthesis.cancel();
@@ -139,16 +144,20 @@ async function webSpeak(text, langCode, { rate = 0.92, pitch = 1.0, onDone, onEr
 
   let matched;
   if (isAr) {
-    // Noms de voix arabes féminines connues (Edge/Chrome Microsoft Neural voices)
-    const FEMALE_AR_NAMES = /zariyah|salma|reem|amina|hoda|hala|fatima|laila|nour|iman/i;
-    matched =
-      (PREFERRED_ARABIC_VOICE_WEB && voices.find((v) => v.name === PREFERRED_ARABIC_VOICE_WEB)) ||
-      voices.find((v) => v.lang?.startsWith("ar") && FEMALE_AR_NAMES.test(v.name)) ||
-      voices.find((v) => v.lang?.startsWith("ar") && /natural/i.test(v.name)) ||
-      voices.find((v) => v.lang?.startsWith("ar") && /microsoft/i.test(v.name) && /online/i.test(v.name)) ||
-      voices.find((v) => v.lang?.startsWith("ar") && /microsoft/i.test(v.name)) ||
-      voices.find((v) => v.lang?.startsWith("ar") && /google/i.test(v.name)) ||
-      voices.find((v) => v.lang?.startsWith("ar"));
+    if (_matchedArabicVoice === undefined) {
+      // Noms de voix arabes féminines connues (Edge/Chrome Microsoft Neural voices)
+      const FEMALE_AR_NAMES = /zariyah|salma|reem|amina|hoda|hala|fatima|laila|nour|iman/i;
+      _matchedArabicVoice =
+        (PREFERRED_ARABIC_VOICE_WEB && voices.find((v) => v.name === PREFERRED_ARABIC_VOICE_WEB)) ||
+        voices.find((v) => v.lang?.startsWith("ar") && FEMALE_AR_NAMES.test(v.name)) ||
+        voices.find((v) => v.lang?.startsWith("ar") && /natural/i.test(v.name)) ||
+        voices.find((v) => v.lang?.startsWith("ar") && /microsoft/i.test(v.name) && /online/i.test(v.name)) ||
+        voices.find((v) => v.lang?.startsWith("ar") && /microsoft/i.test(v.name)) ||
+        voices.find((v) => v.lang?.startsWith("ar") && /google/i.test(v.name)) ||
+        voices.find((v) => v.lang?.startsWith("ar")) ||
+        null;
+    }
+    matched = _matchedArabicVoice;
   } else {
     matched =
       voices.find((v) => v.lang === langCode && v.name?.toLowerCase().includes("google")) ||
