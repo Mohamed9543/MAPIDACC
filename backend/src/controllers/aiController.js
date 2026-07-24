@@ -2,8 +2,9 @@
 const axios = require('axios');
 const { detectMessageLanguage, buildUserContext, callGemini, normalizeNumerals, sanitizePunctuation } = require('../services/aiService');
 
-const ELEVENLABS_API_KEY  = process.env.ELEVENLABS_API_KEY;
-const ELEVENLABS_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'cFUFIbKkO2iZFwS8cRnY';
+const ELEVENLABS_API_KEY     = process.env.ELEVENLABS_API_KEY;
+const ELEVENLABS_VOICE_ID    = process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL';
+const ELEVENLABS_VOICE_ID_AR = process.env.ELEVENLABS_VOICE_ID_AR || 'EXAVITQu4vr4xnSDxMaL';
 const AZURE_SPEECH_KEY    = process.env.AZURE_SPEECH_KEY;
 const AZURE_SPEECH_REGION = process.env.AZURE_SPEECH_REGION || 'eastus';
 
@@ -156,15 +157,16 @@ exports.tts = async (req, res) => {
           return res.send(audio);
         } catch (e) { console.warn('⚠️ Google TTS:', e.message); }
       }
-      // 3. ElevenLabs (fallback)
+      // 3. ElevenLabs (fallback) — voix arabe dédiée ci-dessous
     }
 
-    // ── Autres langues → ElevenLabs ─────────────────────────────────────────
+    // ── ElevenLabs — voix arabe dédiée si arabe/darija, sinon voix par défaut ──
     if (!ELEVENLABS_API_KEY)
       return res.status(503).json({ success: false, error: 'TTS non configuré.' });
 
+    const voiceId = isArabic ? ELEVENLABS_VOICE_ID_AR : ELEVENLABS_VOICE_ID;
     const elRes = await axios.post(
-      `https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_VOICE_ID}`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
       {
         text: cleanText,
         model_id: 'eleven_multilingual_v2',
