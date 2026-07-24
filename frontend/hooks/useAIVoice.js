@@ -139,8 +139,11 @@ async function webSpeak(text, langCode, { rate = 0.92, pitch = 1.0, onDone, onEr
 
   let matched;
   if (isAr) {
+    // Noms de voix arabes féminines connues (Edge/Chrome Microsoft Neural voices)
+    const FEMALE_AR_NAMES = /zariyah|salma|reem|amina|hoda|hala|fatima|laila|nour|iman/i;
     matched =
       (PREFERRED_ARABIC_VOICE_WEB && voices.find((v) => v.name === PREFERRED_ARABIC_VOICE_WEB)) ||
+      voices.find((v) => v.lang?.startsWith("ar") && FEMALE_AR_NAMES.test(v.name)) ||
       voices.find((v) => v.lang?.startsWith("ar") && /natural/i.test(v.name)) ||
       voices.find((v) => v.lang?.startsWith("ar") && /microsoft/i.test(v.name) && /online/i.test(v.name)) ||
       voices.find((v) => v.lang?.startsWith("ar") && /microsoft/i.test(v.name)) ||
@@ -240,7 +243,7 @@ export function useAIVoice({ onTranscriptReady, onInterimTranscript } = {}) {
 
   const speechInputLangs = (() => {
     const all     = ["ar-SA", "fr-FR", "en-US", "tr-TR"];
-    const appLang = { fr: "fr-FR", en: "en-US", ar: "ar-SA", tr: "tr-TR" }[language] || "ar-SA";
+    const appLang = { fr: "fr-FR", en: "en-US", ar: "ar-SA", tn: "ar-SA", tr: "tr-TR" }[language] || "ar-SA";
     return [appLang, ...all.filter((l) => l !== appLang)];
   })();
 
