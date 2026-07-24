@@ -261,8 +261,8 @@ function AIChatSheet({ onClose }) {
 
   const getPlaceholder = () => {
     if (voice.isListening)
-      return `🎤 ${formatDuration(voice.recordDuration)}  ${t({ ar: "تحدث... (أفلت للإرسال)", en: "Speak... (release to send)", tr: "Konuşun... (göndermek için bırakın)", fr: "Parlez... (relâchez pour envoyer)" })}`;
-    return t({ ar: "اكتب سؤالك...", en: "Ask a question...", tr: "Sorunuzu yazın...", fr: "Posez votre question..." });
+      return `🎤 ${formatDuration(voice.recordDuration)}  ${t({ ar: "تحدث... (أفلت للإرسال)", en: "Speak... (release to send)", tr: "Konuşun... (göndermek için bırakın)", fr: "Parlez... (relâchez pour envoyer)", tn: "احكي... (رخّي باش تصيفط)" })}`;
+    return t({ ar: "اكتب سؤالك...", en: "Ask a question...", tr: "Sorunuzu yazın...", fr: "Posez votre question...", tn: "اكتب سؤالك..." });
   };
 
   // ── Render helpers ─────────────────────────────────────────────────────────
@@ -338,8 +338,8 @@ function AIChatSheet({ onClose }) {
               {voice.isSpeaking
                 ? `🔊 ${LANG_LABELS[voice.ttsLang]}`
                 : voice.isListening
-                  ? `🎤 ${formatDuration(voice.recordDuration)}  ${t({ ar: "يستمع...", en: "Listening...", tr: "Dinliyor...", fr: "Écoute..." })}`
-                  : `Powered by Groq • ${t({ ar: "5 لغات", en: "5 languages", tr: "5 dil", fr: "5 langues" })}`}
+                  ? `🎤 ${formatDuration(voice.recordDuration)}  ${t({ ar: "يستمع...", en: "Listening...", tr: "Dinliyor...", fr: "Écoute...", tn: "قاعد يسمع..." })}`
+                  : `Powered by Gemini • ${t({ ar: "5 لغات", en: "5 languages", tr: "5 dil", fr: "5 langues", tn: "5 لغات" })}`}
             </Text>
           </View>
           <View className="w-9 h-9 rounded-full bg-green-50 border border-slate-200 items-center justify-center">
@@ -353,7 +353,7 @@ function AIChatSheet({ onClose }) {
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "#fff7ed", borderBottomWidth: 1, borderBottomColor: "#fed7aa" }}>
           <ActivityIndicator size="small" color="#f97316" />
           <Text style={{ marginLeft: 8, flex: 1, fontSize: 12, color: "#9a3412" }}>
-            {t({ fr: "Connexion au serveur...", en: "Connecting to server...", ar: "جاري الاتصال بالخادم...", tr: "Sunucuya bağlanılıyor..." })}
+            {t({ fr: "Connexion au serveur...", en: "Connecting to server...", ar: "جاري الاتصال بالخادم...", tr: "Sunucuya bağlanılıyor...", tn: "قاعد يتصل بالسيرفر..." })}
           </Text>
           <TouchableOpacity onPress={chat.stopConnecting} style={{ paddingHorizontal: 8, paddingVertical: 4 }}>
             <Text style={{ fontSize: 12, color: "#dc2626", fontWeight: "bold" }}>Stop</Text>
@@ -383,7 +383,7 @@ function AIChatSheet({ onClose }) {
           <View className="flex-row items-center gap-2 px-3.5 py-1.5 bg-red-50 border-t border-red-200">
             <View className="w-2 h-2 rounded-full bg-red-500" />
             <Text className="flex-1 text-[11px] text-red-500 font-semibold">
-              {formatDuration(voice.recordDuration)} • {t({ ar: "اضغط مرة أخرى للإرسال", en: "Tap again to send", tr: "Göndermek için tekrar basın", fr: "Appuyez à nouveau pour envoyer" })}
+              {formatDuration(voice.recordDuration)} • {t({ ar: "اضغط مرة أخرى للإرسال", en: "Tap again to send", tr: "Göndermek için tekrar basın", fr: "Appuyez à nouveau pour envoyer", tn: "دوس مرة أخرى باش تصيفط" })}
             </Text>
             <TouchableOpacity
               onPress={voice.cancelRecording}

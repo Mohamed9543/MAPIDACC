@@ -3,7 +3,7 @@ const path = require('path');
 
 // Set required env vars before importing services
 process.env.JWT_SECRET = 'test-secret-for-jest';
-process.env.GROQ_API_KEY = 'test-groq-key';
+process.env.GEMINI_API_KEY = 'test-gemini-key';
 
 describe('aiService utilities', () => {
   let detectMessageLanguage;

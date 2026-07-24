@@ -11,7 +11,7 @@ loadEnvFile(path.resolve(__dirname, '.env'));
 
 // Fail fast on missing secrets
 if (!process.env.JWT_SECRET) { console.error('FATAL: JWT_SECRET is required'); process.exit(1); }
-if (!process.env.GROQ_API_KEY) { console.error('FATAL: GROQ_API_KEY is required'); process.exit(1); }
+if (!process.env.GEMINI_API_KEY) { console.error('FATAL: GEMINI_API_KEY is required'); process.exit(1); }
 
 const bcrypt      = require('bcryptjs');
 const jwt         = require('jsonwebtoken');

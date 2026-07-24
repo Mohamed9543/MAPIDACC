@@ -1,6 +1,6 @@
 // src/controllers/aiController.js
 const axios = require('axios');
-const { detectMessageLanguage, buildUserContext, callGroq, normalizeNumerals } = require('../services/aiService');
+const { detectMessageLanguage, buildUserContext, callGemini, normalizeNumerals, sanitizePunctuation } = require('../services/aiService');
 
 const ELEVENLABS_API_KEY  = process.env.ELEVENLABS_API_KEY;
 const ELEVENLABS_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'cFUFIbKkO2iZFwS8cRnY';
@@ -47,7 +47,7 @@ async function ttsGoogle(text) {
   );
   return Buffer.from(res.data.audioContent, 'base64');
 }
-const GROQ_MODELS         = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+const GEMINI_MODEL       = 'gemini-2.5-flash';
 
 // ── Greeting detection ────────────────────────────────────────────────────────
 const GREETING_PATTERN = /^(bonjour|bonsoir|salam|salut|hello|hi|hey|cava|cv|winek|labas|mar7ba|ahlen|مرحبا|أهلا|سلام|صباح الخير|مساء الخير|merhaba|selam|günaydın|iyi günler)[\s!?.،,]*$/i;
@@ -68,43 +68,50 @@ function getGreetingLang(langHint) {
   return 'FRENCH';
 }
 
+// Supported app UI language codes we accept as a hint from the frontend.
+const KNOWN_APP_LANGUAGES = new Set(['fr', 'en', 'ar', 'tr', 'tn']);
+function sanitizeAppLanguage(appLanguage) {
+  return KNOWN_APP_LANGUAGES.has(appLanguage) ? appLanguage : null;
+}
+
 // ── Chat ──────────────────────────────────────────────────────────────────────
 exports.chat = async (req, res) => {
-  const { message, city, history = [], irrigationOverrides = {}, irrigationData = [] } = req.body;
+  const { message, city, history = [], irrigationOverrides = {}, irrigationData = [], appLanguage } = req.body;
   if (!message?.trim())
     return res.status(400).json({ success: false, error: 'Message requis.' });
 
   const trimmed = message.trim();
+  const appLang  = sanitizeAppLanguage(appLanguage);
 
   // ✅ Greeting shortcut — skip DB calls entirely
   if (GREETING_PATTERN.test(trimmed)) {
-    const langHint = detectMessageLanguage(trimmed);
+    const langHint = detectMessageLanguage(trimmed, appLang);
     const lang     = getGreetingLang(langHint);
     return res.json({
       success: true,
       answer:  GREETING_RESPONSES[lang],
       conversationId: '',
       context: { cropCount: 0, city: city || 'Tunis' },
-      provider: 'groq',
+      provider: 'gemini',
     });
   }
 
   try {
     const context  = await buildUserContext(req.userId, city || 'Tunis', irrigationOverrides, irrigationData);
-    const langHint = detectMessageLanguage(trimmed);
-    const answer   = await callGroq(trimmed, context, langHint, history);
+    const langHint = detectMessageLanguage(trimmed, appLang);
+    const answer   = await callGemini(trimmed, context, langHint, history);
     return res.json({
       success: true,
-      answer:  normalizeNumerals(answer),
+      answer:  sanitizePunctuation(normalizeNumerals(answer)),
       conversationId: '',
       context: { cropCount: context.cropCount, city: context.city },
-      provider: 'groq',
+      provider: 'gemini',
     });
   } catch (error) {
     const status = error.response?.status;
     const data   = error.response?.data;
-    console.error(`❌ Groq error [HTTP ${status}]:`, data || error.message);
-    if (status === 401) return res.status(503).json({ success: false, error: 'api_key_invalid' });
+    console.error(`❌ Gemini error [HTTP ${status}]:`, data || error.message);
+    if (status === 400 || status === 403) return res.status(503).json({ success: false, error: 'api_key_invalid' });
     if (status === 429) return res.status(503).json({ success: false, error: 'daily_limit_reached' });
     return res.status(503).json({ success: false, error: 'service_overloaded' });
   }
@@ -117,12 +124,14 @@ exports.tts = async (req, res) => {
     if (!text?.trim())
       return res.status(400).json({ success: false, error: 'Texte requis.' });
 
-    const cleanText = text.trim()
-      .replace(/[\u{1F300}-\u{1FFFF}]/gu, '')
-      .replace(/[!?⚠️📍👋•★]/g, '')
-      .replace(/[*_~`#]/g, '')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
+    const cleanText = sanitizePunctuation(
+      text.trim()
+        .replace(/[\u{1F300}-\u{1FFFF}]/gu, '')
+        .replace(/[!?⚠️📍👋•★]/g, '')
+        .replace(/[*_~`#]/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim()
+    );
 
     // ── Arabe → Azure (Tunisian) > Google (Arabic) > ElevenLabs ─────────────
     const isArabic = lang === 'ar' || lang === 'TUNISIAN_ARABIC' || lang === 'MODERN_ARABIC'
@@ -182,5 +191,5 @@ exports.tts = async (req, res) => {
 
 // ── Status ────────────────────────────────────────────────────────────────────
 exports.status = (req, res) => {
-  res.json({ success: true, provider: 'groq', models: GROQ_MODELS });
+  res.json({ success: true, provider: 'gemini', models: [GEMINI_MODEL] });
 };

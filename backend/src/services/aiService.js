@@ -6,31 +6,49 @@ const Fertilisation  = require('../models/Fertilisation');
 const weatherService = require('./weatherService');
 const { getKcForCultureAndMonth } = require('../controllers/kcController');
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_BASE    = 'https://api.groq.com/openai/v1';
-const GROQ_MODELS  = ['llama-3.1-8b-instant', 'gemma2-9b-it', 'llama-3.3-70b-versatile', 'mixtral-8x7b-32768'];
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_BASE     = 'https://generativelanguage.googleapis.com/v1beta';
+const GEMINI_MODEL    = 'gemini-2.5-flash';
 
 // ── Langue ────────────────────────────────────────────────────────────────────
-function detectMessageLanguage(text = '') {
+const HINT_TUNISIAN_ARABIC = 'TUNISIAN_ARABIC — Respond ONLY in Tunisian Arabic dialect (دارجة تونسية). Write using ARABIC LETTERS (عربي) — never Latin transliteration like "3andek". Example: write "عندك" not "3andek".';
+const HINT_MODERN_ARABIC   = 'MODERN_ARABIC — Respond ONLY in Modern Standard Arabic (فصحى) using Arabic script (عربي). Never use Latin transliteration.';
+const HINT_FRENCH          = 'FRENCH — Respond in French.';
+const HINT_ENGLISH         = 'ENGLISH — Respond in English.';
+const HINT_TURKISH         = 'TURKISH — Respond in Turkish.';
+
+const APP_LANGUAGE_HINTS = {
+  tn: HINT_TUNISIAN_ARABIC,
+  ar: HINT_MODERN_ARABIC,
+  en: HINT_ENGLISH,
+  tr: HINT_TURKISH,
+  fr: HINT_FRENCH,
+};
+
+// appLanguage: the language currently selected in the app UI ('fr'|'en'|'ar'|'tr'|'tn').
+// Used to bias ambiguous/Arabic-script messages toward the user's chosen dialect,
+// and as the fallback when the message itself carries no clear language signal.
+function detectMessageLanguage(text = '', appLanguage = null) {
   const arabicChars    = (text.match(/[؀-ۿ]/g) || []).length;
   const hasNumLetters  = /\b\w*[379]\w*\b/.test(text);
   const tunisianWords  = /\b(chneya|kifesh|barsha|bhi|mrigel|ya3tik|3andek|3andi|3andha|3andhu|lazem|bech|bch|taw|famma|hnaya|sahit|yezzi|mouch|wala|kifek|labas|nheb|ma3lich|haka|9addesh|9adh|9oulha|9abel|ween|mta3|elli|yelzem|tnajem|talbek|ena|inti|brabi|chkoun|chbik|nrou7|nlawej|shniya|fih|3lih|manha|ghadi|rahi|yaani|chahed|mar7ba|ahlen|yser|w9t|b3d|kbir|sghir|zwina|behi|mrigla|nfhem|tfhem|nkhou|baba|mama|khti|khoya|7abs|7aja|7ajet|ki|wach|mich|nit|jit|besh|ma3ndich|t3abt|fehmt|mn|weld|bnet|rjel|mra)\b/gi;
   const tunisianScore  = (text.match(tunisianWords) || []).length;
+  const wantsTunisian  = appLanguage === 'tn';
 
   if (arabicChars > 3 && !hasNumLetters && tunisianScore === 0)
-    return 'MODERN_ARABIC — Respond ONLY in Modern Standard Arabic (فصحى) using Arabic script (عربي). Never use Latin transliteration.';
+    return wantsTunisian ? HINT_TUNISIAN_ARABIC : HINT_MODERN_ARABIC;
   if (tunisianScore >= 1 || hasNumLetters)
-    return 'TUNISIAN_ARABIC — Respond ONLY in Tunisian Arabic dialect (دارجة تونسية). Write using ARABIC LETTERS (عربي) — never Latin transliteration like "3andek". Example: write "عندك" not "3andek".';
+    return HINT_TUNISIAN_ARABIC;
   if (arabicChars > 0)
-    return 'MODERN_ARABIC — Respond in Modern Standard Arabic (فصحى) using Arabic script.';
+    return wantsTunisian ? HINT_TUNISIAN_ARABIC : HINT_MODERN_ARABIC;
   if (/[şğüöçıİŞĞÜÖÇ]/i.test(text) || /\b(merhaba|teşekkür|nasıl|tamam|evet|hayır|ne|bu|bir|var|yok|benim|senin|kültür|sulama|gübre|bitki|hava|tarih|sonraki|toplam|kaç|isim|isimler|listesi|kadar|değil)\b/i.test(text))
-    return 'TURKISH — Respond in Turkish.';
+    return HINT_TURKISH;
   if (/[àâçéèêëîïôœùûü]/i.test(text) || /\b(le|la|les|de|du|des|pour|avec|bonjour|salut|merci|comment|quand|pourquoi|oui|non|je|tu|nous|vous|est|bien|pas|mais|mon|ton|une|sur|dans|qui|que|si|aussi|très|votre|notre|faire|aller|eau|plante|culture|cultures|irrigation|météo|fertilisation|date|suivant|nom|noms|liste|mes|ma|affiche|montre|donne|dites|quel|quelle|quels|quelles|tout|tous|toutes|combien|vanne|durée|débit|surface|plants|prochaine|fréquence|volume|stock|sol|région|parcelle|variété|variete|orange|tomate|olivier|blé|mais|j|c|s|n|qu|y|m)\b/i.test(text))
-    return 'FRENCH — Respond in French.';
+    return HINT_FRENCH;
   if (/\b(the|is|are|and|for|with|your|you|this|have|will|hello|hi|how|what|when|why|yes|no|ok|please|thanks|help|need|want|my|can|crop|plant|water|weather|irrigation|farm|soil|harvest|next|date|name|names|list|show|give|all|cultures|duration|flow|surface|region)\b/i.test(text))
-    return 'ENGLISH — Respond in English.';
-  // Fallback : French (langue principale de l'app, messages courts sans contexte clair)
-  return 'FRENCH — Respond in French.';
+    return HINT_ENGLISH;
+  // Fallback : pas de signal clair dans le message → utiliser la langue de l'app, sinon Français
+  return APP_LANGUAGE_HINTS[appLanguage] || HINT_FRENCH;
 }
 
 // ── Météo (cache 30 min) ──────────────────────────────────────────────────────
@@ -190,6 +208,35 @@ function computeCurrentIrrigVolume(culture, et0, lastIrrig, mode = 'goutte-à-go
 function normalizeNumerals(text) {
   const map = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
   return text.replace(/[٠١٢٣٤٥٦٧٨٩]/g, d => map[d] || d);
+}
+
+// Cleans up punctuation artifacts the model sometimes produces (stray quotes,
+// duplicated commas/periods) -- important for Arabic/Tunisian text where a run
+// of repeated commas or stray quotes around words reads or sounds badly (TTS especially).
+// Only collapses runs of the SAME kind of mark (never merges one mark into another).
+// Straight/curly double & single quotes, guillemets, backtick — via \u escapes
+// to avoid any literal-quote-character encoding issues in this source file.
+var QUOTE_CHARS_RE = /["'`«»“”‘’]/g;
+function sanitizePunctuation(text) {
+  if (!text) return text;
+  return text
+    // drop quote-like characters entirely (straight, curly, guillemets, backtick)
+    .replace(QUOTE_CHARS_RE, "")
+    // a run of 2+ periods (with or without spaces) -> proper ellipsis
+    .replace(/\.(?:\s*\.)+/g, "...")
+    // a run of 2+ commas/Arabic commas -> single Arabic comma
+    .replace(/[,،](?:\s*[,،])+/g, "،")
+    // a run of 2+ semicolons/Arabic semicolons -> single Arabic semicolon
+    .replace(/[;؛](?:\s*[;؛])+/g, "؛")
+    // a run of 2+ "!" -> single "!"
+    .replace(/!(?:\s*!)+/g, "!")
+    // a run of 2+ "?"/Arabic "؟" -> single mark (keeps whichever appeared first)
+    .replace(/[?؟](?:\s*[?؟])+/g, function (m) { return m.trim()[0]; })
+    // no space before punctuation
+    .replace(/\s+([,.!?،؛؟:])/g, "$1")
+    // collapse multiple spaces
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 function formatDate(date) {
@@ -465,6 +512,7 @@ FORMAT:
 - Volume: ALWAYS use "Volume dose" from context. NEVER recalculate from ETc×1day.
 - Dates: ALWAYS use exact date from "prochaine irrigation le…" in context. NEVER compute yourself.
 - Date format: "lundi 5 mai 2026" (full weekday + day + month + year).
+- Punctuation (Arabic/Tunisian especially): use ONE punctuation mark at a time — never repeat commas/dots ("،،" or "..."), never wrap words in quotes ("..."), use Arabic comma "،" and Arabic question mark "؟" correctly, no space before punctuation.
 
 DATA: Use ONLY values from [CONTEXTE UTILISATEUR]. Never invent. If missing, say so in 1 sentence.
 
@@ -473,8 +521,8 @@ TRANSLATION: If user asks "en arabe"/"in English"/etc, re-state previous answer 
 NAVIGATION (only when user asks where/how):
 Add/view crops→📍Cultures>+ | Record irrigation→📍Irrigation>Enregistrer | Fertilisation→📍Fertilisation | Weather→📍Accueil`;
 
-// ── Groq call with model cascade ──────────────────────────────────────────────
-async function callGroq(userMessage, context, langHint, history = []) {
+// ── Gemini 2.5 Flash call ──────────────────────────────────────────────────────
+async function callGemini(userMessage, context, langHint, history = []) {
   const contextBlock = `════════════════════════════════════════
 [CONTEXTE UTILISATEUR — DONNÉES RÉELLES]
 ════════════════════════════════════════
@@ -488,46 +536,35 @@ ${context.nextFertLines}
 Météo à ${context.city}: ${context.weatherSummary}
 ════════════════════════════════════════`;
 
-  // Sanitize and cap history to last 6 messages (3 exchanges)
-  const historyMessages = (Array.isArray(history) ? history : [])
+  // Sanitize and cap history to last 6 messages (3 exchanges); Gemini uses role "model" not "assistant"
+  const historyContents = (Array.isArray(history) ? history : [])
     .slice(-6)
     .filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
-    .map(m => ({ role: m.role, content: m.content.trim() }));
+    .map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content.trim() }] }));
+
+  const finalUserMessage = `[LANGUE DÉTECTÉE — RÉPONDRE UNIQUEMENT DANS CETTE LANGUE]\n${langHint}\n\n[RÈGLE CRITIQUE]\nSi question sur les noms/liste de cultures → toujours donner les noms réels. Si question sur le nombre → donner nombre + noms. Arabic: toujours "محاصيل" jamais "ثقافة".\n\n[MESSAGE UTILISATEUR]\n${userMessage}`;
 
   const body = {
-    messages: [
-      { role: 'system', content: SYSTEM_PROMPT + '\n\n' + contextBlock },
-      ...historyMessages,
-      { role: 'user',   content: `[LANGUE DÉTECTÉE — RÉPONDRE UNIQUEMENT DANS CETTE LANGUE]\n${langHint}\n\n[RÈGLE CRITIQUE]\nSi question sur les noms/liste de cultures → toujours donner les noms réels. Si question sur le nombre → donner nombre + noms. Arabic: toujours "محاصيل" jamais "ثقافة".\n\n[MESSAGE UTILISATEUR]\n${userMessage}` },
+    system_instruction: { parts: [{ text: SYSTEM_PROMPT + '\n\n' + contextBlock }] },
+    contents: [
+      ...historyContents,
+      { role: 'user', parts: [{ text: finalUserMessage }] },
     ],
-    max_tokens: 200,
-    temperature: 0.1,
+    generationConfig: { maxOutputTokens: 500, temperature: 0.1 },
   };
 
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  let lastErr;
-  for (let i = 0; i < GROQ_MODELS.length; i++) {
-    const model = GROQ_MODELS[i];
-    try {
-      const response = await axios.post(
-        `${GROQ_BASE}/chat/completions`,
-        { ...body, model },
-        { headers: { Authorization: `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' }, timeout: 12000 }
-      );
-      return response.data.choices[0]?.message?.content?.trim() || '';
-    } catch (err) {
-      const status = err.response?.status;
-      lastErr = err;
-      if (status === 401) throw err; // bad key — no point retrying
-      if (status === 429 || status === 503) {
-        console.warn(`⚠️ Groq ${model} rate-limited (${status}), trying next model`);
-        if (i < GROQ_MODELS.length - 1) await sleep(800);
-        continue;
-      }
-      throw err;
-    }
+  try {
+    const response = await axios.post(
+      `${GEMINI_BASE}/models/${GEMINI_MODEL}:generateContent`,
+      body,
+      { headers: { 'Content-Type': 'application/json' }, params: { key: GEMINI_API_KEY }, timeout: 15000 }
+    );
+    const parts = response.data?.candidates?.[0]?.content?.parts || [];
+    return parts.map(p => p.text || '').join('').trim();
+  } catch (err) {
+    console.error('❌ Gemini error:', err.response?.status, err.response?.data?.error?.message || err.message);
+    throw err;
   }
-  throw lastErr;
 }
 
-module.exports = { detectMessageLanguage, buildUserContext, callGroq, normalizeNumerals };
+module.exports = { detectMessageLanguage, buildUserContext, callGemini, normalizeNumerals, sanitizePunctuation };

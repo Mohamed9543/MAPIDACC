@@ -34,7 +34,7 @@ services:
         sync: false
       - key: OPENWEATHER_API_KEY
         sync: false
-      - key: GROQ_API_KEY
+      - key: GEMINI_API_KEY
         sync: false
       - key: DIFY_API_KEY
         sync: false
