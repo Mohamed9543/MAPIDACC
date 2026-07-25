@@ -41,11 +41,12 @@ const SOL_EMOJIS = {
   sableux: "🏖️", limono_sableux: "🌾", limoneux: "🌱",
   argilo_limoneux: "🏔️", argileux: "🪨",
 };
-const LOCALE_MAP = { fr: "fr-FR", en: "en-US", ar: "ar", tr: "tr-TR" };
+const LOCALE_MAP = { fr: "fr-FR", en: "en-US", ar: "ar", tn: "ar", tr: "tr-TR" };
 const ALERT_TXT = {
   fr: { count: "culture(s) à irriguer aujourd'hui", tap: "Appuyez sur 🔔 pour les détails" },
   en: { count: "crop(s) to irrigate today",         tap: "Tap 🔔 for details" },
   ar: { count: "محصول(محاصيل) تحتاج للري اليوم",   tap: "اضغط على 🔔 للتفاصيل" },
+  tn: { count: "زراعة(زراعات) تحتاج للسقي اليوم",   tap: "دوس على 🔔 للتفاصيل" },
   tr: { count: "bugün sulanacak bitki(ler)",         tap: "Detaylar için 🔔 ye dokunun" },
 };
 
@@ -263,13 +264,19 @@ export default function IrrigationPage() {
 
   const besoins    = selectedCulture ? calculateNeeds(selectedMode, rainReduction) : DEFAULT_BESOINS;
 
-  // Synchronous render-time write: store always matches what the UI shows
-  if (selectedCulture && !loadingKc && !loadingWeatherRegion && besoins.eauM3 !== "0.00") {
+  // Synchronous render-time write: store always matches what the UI shows.
+  // Must NOT gate on besoins.eauM3 !== "0.00" — a sufficient reserve (no
+  // irrigation needed today) is a valid, real result with eauM3 == "0.00",
+  // and skipping the write left the AI chat reading a stale/prior snapshot.
+  if (selectedCulture && !loadingKc && !loadingWeatherRegion && parseFloat(besoins.et0) > 0) {
     updateIrrigationBesoins(selectedCulture._id, selectedCulture.nom, besoins);
   }
 
   const alertTxt   = ALERT_TXT[lang] || ALERT_TXT.fr;
-  const hasData    = selectedCulture && besoins.eauMm !== "0.0";
+  // Not gated on eauMm !== "0.0" — a sufficient reserve (eauMm == "0.0") is a
+  // valid result and the advice card must still show it (stock bar, next
+  // irrigation date) instead of disappearing entirely.
+  const hasData    = selectedCulture && parseFloat(besoins.et0) > 0;
   const moisActuel = new Date().toLocaleDateString(LOCALE_MAP[lang] || "fr-FR", { month: "short" });
   const plantUnit  = getPlantUnit(selectedCulture?.nom);
 
