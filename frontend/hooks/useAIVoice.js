@@ -63,6 +63,46 @@ function prepareArabicTTS(text = "") {
     .replace(/\b(\d+)\b/g, (_, n) => numToArabic(n));
 }
 
+// ── Abréviations d'unités → mots complets (audio uniquement, texte affiché inchangé) ──
+// Pas de \b ici : les lettres arabes ne sont pas des "word characters" pour
+// les regex JS, donc \b ne matche jamais autour d'un mot arabe.
+const AR_ABBREV = [
+  [/كغ\s*\/\s*هك(?:تار)?/g, "كيلوغرام في الهكتار"],
+  [/كغ/g, "كيلوغرام"],
+  [/م³/g, "متر مكعب"],
+  [/م²/g, "متر مربع"],
+  [/[%٪]/g, " بالمئة"],
+];
+const FR_ABBREV = [
+  [/\bkg\s*\/\s*ha\b/gi, "kilogrammes par hectare"],
+  [/\bkg\b/gi, "kilogrammes"],
+  [/\bm³\b/gi, "mètres cubes"],
+  [/\bm²\b/gi, "mètres carrés"],
+  [/\bmm\s*\/\s*j\b/gi, "millimètres par jour"],
+  [/\bmm\b/gi, "millimètres"],
+  [/°C\b/g, " degrés Celsius"],
+  [/\bha\b/gi, "hectares"],
+  [/%/g, " pour cent"],
+];
+const EN_ABBREV = [
+  [/\bkg\s*\/\s*ha\b/gi, "kilograms per hectare"],
+  [/\bkg\b/gi, "kilograms"],
+  [/\bm³\b/gi, "cubic meters"],
+  [/\bm²\b/gi, "square meters"],
+  [/\bmm\s*\/\s*j\b/gi, "millimeters per day"],
+  [/\bmm\b/gi, "millimeters"],
+  [/°C\b/g, " degrees Celsius"],
+  [/\bha\b/gi, "hectares"],
+  [/%/g, " percent"],
+];
+
+function expandAbbreviations(text = "", langCode = "") {
+  const prefix = langCode.split("-")[0];
+  const map = prefix === "ar" ? AR_ABBREV : prefix === "fr" ? FR_ABBREV : prefix === "en" ? EN_ABBREV : null;
+  if (!map) return text;
+  return map.reduce((out, [re, rep]) => out.replace(re, rep), text);
+}
+
 export function detectSpeechLang(text = "") {
   const s = text.slice(0, 300);
   const arabicChars = (s.match(/[؀-ۿ]/g) || []).length;
@@ -384,7 +424,8 @@ export function useAIVoice({ onTranscriptReady, onInterimTranscript } = {}) {
     try {
       // ── ElevenLabs (Bella) pour toutes les langues, y compris arabe/darija —
       //    fallback sur la voix native système uniquement si ElevenLabs échoue ──
-      const ttsText = isArabic ? prepareArabicTTS(cleaned) : cleaned;
+      const expanded = expandAbbreviations(cleaned, detectedLang);
+      const ttsText   = isArabic ? prepareArabicTTS(expanded) : expanded;
 
       if (Platform.OS === "web") {
         const ok = await speakWithElevenLabsWeb(ttsText, detectedLang);
