@@ -60,6 +60,9 @@ function numToArabic(n) {
 function prepareArabicTTS(text = "") {
   return text
     .replace(/[ً-ٰٟ]/g, "")
+    // Décimaux d'abord (41.19 → "واحد وأربعون فاصلة تسعة عشر"), sinon la partie
+    // décimale serait lue comme un nombre entier séparé, sans "virgule" audible.
+    .replace(/\b(\d+)\.(\d+)\b/g, (_, int, dec) => `${numToArabic(int)} فاصلة ${numToArabic(dec)}`)
     .replace(/\b(\d+)\b/g, (_, n) => numToArabic(n));
 }
 
