@@ -382,38 +382,15 @@ export function useAIVoice({ onTranscriptReady, onInterimTranscript } = {}) {
     const pitch    = SPEECH_PITCH[detectedLang] ?? 1.0;
 
     try {
-      // ── Arabe : voix native système (100% gratuit — Google TTS sur Android,
-      //    Apple TTS sur iOS, voix système sur web) ───────────────────────────
-      if (isArabic) {
-        const ttsText = prepareArabicTTS(cleaned);
-        if (Platform.OS === "web") {
-          await webSpeak(ttsText, "ar-SA", {
-            rate: 0.85, pitch: 1.0,
-            onDone:  () => setIsSpeaking(false),
-            onError: () => setIsSpeaking(false),
-          });
-        } else {
-          const opts = {
-            language: "ar-SA",
-            rate: 0.85,
-            pitch: 1.0,
-            onDone:  () => setIsSpeaking(false),
-            onError: () => setIsSpeaking(false),
-          };
-          if (Platform.OS === "android" && nativeVoices["ar-SA"]) {
-            opts.voice = nativeVoices["ar-SA"];
-          }
-          Speech.speak(ttsText, opts);
-        }
-        return;
-      }
+      // ── ElevenLabs (Bella) pour toutes les langues, y compris arabe/darija —
+      //    fallback sur la voix native système uniquement si ElevenLabs échoue ──
+      const ttsText = isArabic ? prepareArabicTTS(cleaned) : cleaned;
 
-      // ── Autres langues : ElevenLabs ────────────────────────────────────────
       if (Platform.OS === "web") {
-        const ok = await speakWithElevenLabsWeb(cleaned, detectedLang);
+        const ok = await speakWithElevenLabsWeb(ttsText, detectedLang);
         if (!ok) {
-          await webSpeak(cleaned, detectedLang, {
-            rate, pitch,
+          await webSpeak(ttsText, detectedLang, {
+            rate: isArabic ? 0.85 : rate, pitch: isArabic ? 1.0 : pitch,
             onDone:  () => setIsSpeaking(false),
             onError: () => setIsSpeaking(false),
           });
@@ -421,13 +398,19 @@ export function useAIVoice({ onTranscriptReady, onInterimTranscript } = {}) {
         return;
       }
 
-      const ok = await speakWithElevenLabs(cleaned, detectedLang);
+      const ok = await speakWithElevenLabs(ttsText, detectedLang);
       if (!ok) {
-        Speech.speak(cleaned, {
-          language: detectedLang, rate, pitch,
+        const opts = {
+          language: detectedLang,
+          rate: isArabic ? 0.85 : rate,
+          pitch: isArabic ? 1.0 : pitch,
           onDone:  () => setIsSpeaking(false),
           onError: () => setIsSpeaking(false),
-        });
+        };
+        if (Platform.OS === "android" && isArabic && nativeVoices["ar-SA"]) {
+          opts.voice = nativeVoices["ar-SA"];
+        }
+        Speech.speak(ttsText, opts);
       }
 
     } catch (e) {
