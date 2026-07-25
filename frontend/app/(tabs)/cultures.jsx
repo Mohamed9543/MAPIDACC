@@ -140,12 +140,14 @@ const VARIETY_MAP = {
 
 function translateCropName(nom, lang) {
   const entry = CROP_NAME_MAP[nom];
-  return entry ? (entry[lang] || entry.fr) : nom;
+  const effectiveLang = lang === "tn" ? "ar" : lang;
+  return entry ? (entry[effectiveLang] || entry.fr) : nom;
 }
 
 function translateVariety(variete, lang) {
   const entry = VARIETY_MAP[variete];
-  return entry ? (entry[lang] || entry.fr) : variete;
+  const effectiveLang = lang === "tn" ? "ar" : lang;
+  return entry ? (entry[effectiveLang] || entry.fr) : variete;
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1389,7 +1391,7 @@ export default function CulturesPage() {
               {/* TYPE DE SOL */}
               <View className="mb-4">
                 <Text className="mb-1.5 text-sm font-semibold text-gray-700">
-                  🌍 {t("cultures.modal.sol_title")} <Text className="text-red-500">*</Text>
+                  🌍 {t("cultures.modal.sol_title")}
                   <Text className="text-[11px] font-normal text-gray-400">
                     {" "}{t("cultures.modal.sol_label_hint")}
                   </Text>
