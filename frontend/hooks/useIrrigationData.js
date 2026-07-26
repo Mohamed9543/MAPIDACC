@@ -83,6 +83,7 @@ export function useIrrigationData() {
 
   const alertNotifId = useRef(null);
   const alertSentRef = useRef("");
+  const alertScheduledKeyRef = useRef("");
 
   // Request notification permissions on mount (mobile only)
   useEffect(() => {
@@ -98,6 +99,7 @@ export function useIrrigationData() {
         Notifications.cancelScheduledNotificationAsync(alertNotifId.current).catch(() => {});
         alertNotifId.current = null;
       }
+      alertScheduledKeyRef.current = "";
     };
   }, [selectedCulture?._id]);
 
@@ -128,20 +130,32 @@ export function useIrrigationData() {
       return;
     }
 
-    if (alertNotifId.current) return;
-    const etcPerHour = (besoins.etc || 0) / 24;
-    if (etcPerHour <= 0) return;
-    const hoursUntilAlert = (besoins.W_current - besoins.W_seuil) / etcPerHour;
-    if (hoursUntilAlert <= 0 || hoursUntilAlert > 72) return;
+    // ✅ Rappel programmé pour la prochaine date d'irrigation réelle (dateProchaine),
+    // pas seulement pour les 72h à venir — couvre aussi les fréquences longues (ex: 7j).
+    if (!besoins.dateProchaine) return;
+    const reminderKey = `${selectedCulture._id}_${new Date(besoins.dateProchaine).toISOString().slice(0, 10)}`;
+    if (alertScheduledKeyRef.current === reminderKey) return;
+
+    const reminderDate = new Date(besoins.dateProchaine);
+    reminderDate.setHours(7, 0, 0, 0); // rappel le matin du jour J
+    if (reminderDate.getTime() <= Date.now()) return; // déjà passé — isIrrigationDue prendra le relais
+
+    if (alertNotifId.current) {
+      Notifications.cancelScheduledNotificationAsync(alertNotifId.current).catch(() => {});
+      alertNotifId.current = null;
+    }
 
     Notifications.scheduleNotificationAsync({
       content: {
         title: `⚠️ ${t("irrigation.irrigationRequired")} — ${selectedCulture.nom}`,
-        body: `${t("irrigation.inAbout")} ~${Math.round(hoursUntilAlert)}h ${t("irrigation.stockWillReachRFU")}`,
+        body: `${t("irrigation.nextIrrigationOn")} ${reminderDate.toLocaleDateString()}`,
         sound: true,
       },
-      trigger: { date: new Date(Date.now() + hoursUntilAlert * 3_600_000) },
-    }).then(id => { alertNotifId.current = id; }).catch(() => {});
+      trigger: { date: reminderDate },
+    }).then(id => {
+      alertNotifId.current = id;
+      alertScheduledKeyRef.current = reminderKey;
+    }).catch(() => {});
   }, [now, selectedCulture?._id]);
 
   // Initial data load
