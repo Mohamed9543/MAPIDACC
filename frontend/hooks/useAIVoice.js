@@ -77,19 +77,22 @@ function numToArabic(n) {
   return n;
 }
 
-// Noms de mois maghrébins/tunisiens (langue affichée) → équivalents standards,
-// bien mieux prononcés par les moteurs TTS entraînés surtout sur l'arabe standard.
-const AR_MONTHS_TO_MSA = [
-  [/جانفي/g, "يناير"], [/فيفري/g, "فبراير"], [/أفريل/g, "أبريل"],
-  [/ماي/g, "مايو"], [/جوان/g, "يونيو"], [/جويلية/g, "يوليو"],
-  [/أوت/g, "أغسطس"],
+const STRIP_TASHKEEL_RE = /[ً-ٰٟ]/g;
+
+// Noms de mois maghrébins/tunisiens : gardés tels quels (pas de substitution),
+// juste des marques diacritiques (tachkil) ajoutées pour guider la prononciation
+// du moteur TTS vers "jwilya" etc., puisqu'il ne connaît pas ce vocabulaire par
+// défaut. Appliqué APRÈS le retrait générique du tachkil ci-dessus.
+const AR_MONTHS_DIACRITICS = [
+  [/جانفي/g, "جَانْفِي"], [/فيفري/g, "فِيفْرِي"], [/أفريل/g, "أَفْرِيل"],
+  [/ماي/g, "مَاي"], [/جوان/g, "جُوَان"], [/جويلية/g, "جُوِيلْيَة"],
+  [/أوت/g, "أُوت"],
 ];
 
 function prepareArabicTTS(text = "") {
-  let text2 = text;
-  for (const [re, rep] of AR_MONTHS_TO_MSA) text2 = text2.replace(re, rep);
+  let text2 = text.replace(STRIP_TASHKEEL_RE, "");
+  for (const [re, rep] of AR_MONTHS_DIACRITICS) text2 = text2.replace(re, rep);
   return text2
-    .replace(/[ً-ٰٟ]/g, "")
     // Décimaux d'abord (41.19 → "واحد وأربعون فاصلة تسعة عشر"), sinon la partie
     // décimale serait lue comme un nombre entier séparé, sans "virgule" audible.
     .replace(/\b(\d+)\.(\d+)\b/g, (_, int, dec) => `${numToArabic(int)} فاصلة ${numToArabic(dec)}`)
