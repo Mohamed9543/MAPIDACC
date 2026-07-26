@@ -370,7 +370,7 @@ export default function IrrigationPage() {
           onReductionChange={setRainReduction}
         />
 
-        {activeTab === "needs" && selectedCulture && (
+        {activeTab === "status" && selectedCulture && (
           <AutoRecommendation
             besoins={besoins}
             historyItems={historyItems}
@@ -426,20 +426,23 @@ export default function IrrigationPage() {
 
         {/* ── Onglets ── */}
         <View className="flex-row bg-gray-100 rounded-2xl p-1 mb-4">
-          {["needs", "history"].map((tab) => (
+          {["status", "details", "chart", "history"].map((tab) => (
             <TouchableOpacity
               key={tab}
               className={`flex-1 py-2.5 rounded-xl items-center ${activeTab === tab ? "bg-white shadow-sm elevation-1" : ""}`}
               onPress={() => setActiveTab(tab)}
             >
-              <Text className={`text-[14px] ${activeTab === tab ? "font-bold text-gray-900" : "font-medium text-gray-400"}`}>
-                {t(tab === "needs" ? "irrigation.tab_needs" : "irrigation.tab_history")}
+              <Text
+                className={`text-[12px] ${activeTab === tab ? "font-bold text-gray-900" : "font-medium text-gray-400"}`}
+                numberOfLines={1}
+              >
+                {t(`irrigation.tab_${tab}`)}
               </Text>
             </TouchableOpacity>
           ))}
         </View>
 
-        {activeTab === "needs" && (
+        {activeTab === "status" && (
           <>
             {/* ── Mode d'irrigation ── */}
             <View className="flex-row bg-white rounded-3xl p-2.5 mb-3 shadow-sm elevation-1 gap-1.5">
@@ -466,10 +469,10 @@ export default function IrrigationPage() {
               })}
             </View>
 
-            {/* ── Carte statut principale (dashboard dense) ── */}
+            {/* ── Carte statut essentielle ── */}
             {hasData && !isCompleted && (
               <View className="bg-white rounded-3xl p-5 mb-3 shadow-sm elevation-2">
-                <View className="flex-row items-center gap-2 mb-3">
+                <View className="flex-row items-center gap-2 mb-4">
                   <View className={`w-9 h-9 rounded-full items-center justify-center ${statusIconBg}`}>
                     <Ionicons
                       name={besoins.isIrrigationDue ? (besoins.stockDue ? "alert" : "water") : "checkmark-circle"}
@@ -485,7 +488,7 @@ export default function IrrigationPage() {
                   {loadingWeatherRegion && <ActivityIndicator size="small" color="#0369a1" />}
                 </View>
 
-                <Text className="text-[13px] text-gray-600 leading-5 mb-3">
+                <Text className="text-[13px] text-gray-600 leading-5 mb-4">
                   {t("irrigation.cultureLabel") || "Culture"}{" "}
                   <Text className="font-bold text-gray-900">
                     {translateCropName(selectedCulture.nom, language)} ({selectedCulture.variete})
@@ -494,137 +497,24 @@ export default function IrrigationPage() {
                   {selectedCulture.region ? ` · 🌍 ${selectedCulture.region}` : ""}
                 </Text>
 
-                <View className="flex-row items-center bg-slate-50 rounded-2xl p-2.5 mb-3">
-                  {[
-                    { label: `ET₀${besoins.sourceRegion ? ` (${selectedCulture.region})` : ""}`, val: besoins.et0, unit: "mm/j", color: "text-blue-600" },
-                    { label: besoins.kcLabel || "Kc (FAO-56)", val: besoins.kc, unit: kcStade || moisActuel, color: "text-violet-600", loading: loadingKc },
-                    { label: "ETc",          val: besoins.etc, unit: "mm/j", color: "text-green-600" },
-                    { label: t("irrigation.rfuSoil") || "RFU sol", val: besoins.rfu, unit: "mm", color: "text-violet-600" },
-                  ].map((item, i, arr) => (
-                    <React.Fragment key={item.label}>
-                      <View className="flex-1 items-center">
-                        <Text className="text-[10px] text-gray-500 mb-1 text-center">{item.label}</Text>
-                        {item.loading
-                          ? <ActivityIndicator size="small" color="#7c3aed" style={{ marginVertical: 4 }} />
-                          : <Text className={`text-[18px] font-bold ${item.color}`}>{item.val}</Text>
-                        }
-                        <Text className="text-[10px] text-gray-400 mt-0.5">{item.unit}</Text>
-                      </View>
-                      {i < arr.length - 1 && <View className="w-px h-9 bg-gray-200" />}
-                    </React.Fragment>
-                  ))}
+                <View className="items-center mb-4">
+                  <Text className="text-[12px] text-gray-400 mb-1">
+                    {t("irrigation.volumeToApply") || "Volume à apporter"}
+                  </Text>
+                  <Text className="text-[52px] font-bold text-gray-900 leading-[56px]">
+                    {besoins.eauM3}
+                    <Text className="text-[22px] font-semibold text-gray-400"> m³</Text>
+                  </Text>
+                  {besoins.volumeM3Ha && (
+                    <Text className="text-[13px] text-gray-400 mt-1">
+                      ≈ {besoins.volumeM3Ha} m³/ha
+                      {besoins.litresParArbre ? ` · ${besoins.litresParArbre} L/${plantUnit}` : ""}
+                    </Text>
+                  )}
                 </View>
-
-                <View className="flex-row justify-between items-start mb-3">
-                  <View className="flex-1">
-                    <Text className="text-[12px] text-gray-400 mb-1">
-                      {t("irrigation.volumeToApply") || "Volume à apporter"}
-                    </Text>
-                    <Text className="text-[40px] font-bold text-gray-900 leading-[44px]">
-                      {besoins.eauM3}
-                      <Text className="text-[18px] font-semibold text-gray-400"> m³</Text>
-                    </Text>
-                    {besoins.volumeM3Ha && (
-                      <Text className="text-[22px] font-bold text-teal-600 leading-[30px] mt-0.5">
-                        ≈ {besoins.volumeM3Ha}{" "}
-                        <Text className="text-[15px] font-semibold text-teal-600">m³/ha</Text>
-                      </Text>
-                    )}
-                    <Text className="text-[11px] text-gray-400 mt-1">
-                      {t("irrigation.etcTheoretical") || "ETc théorique"}: {besoins.eauTheoriqueMm} mm
-                      {" · "}{t("irrigation.losses") || "pertes"}: {besoins.perteMm} mm ({besoins.pourcentagePerte}%)
-                    </Text>
-                    {besoins.litresParArbre && (
-                      <Text className="text-[11px] text-emerald-600 mt-1">
-                        ≈ {besoins.litresParArbre} L/{plantUnit}
-                        {besoins.volumeLitres
-                          ? ` · ${besoins.volumeLitres.toLocaleString("fr-FR")} L ${t("irrigation.onSurface") || "sur"} ${besoins.surface} m²`
-                          : ""}
-                      </Text>
-                    )}
-                  </View>
-                  <View className="items-end">
-                    <Text className="text-[11px] text-gray-400 mb-1">{t("irrigation.totalFlow") || "Débit total"}</Text>
-                    <Text className="text-[13px] font-semibold text-gray-700 mt-0.5">{besoins.debitM3h} m³/h</Text>
-                    <Text className="text-[13px] font-semibold text-gray-700 mt-0.5">{fmtTempsSession(besoins)}</Text>
-                    <Text className="text-[13px] font-semibold text-emerald-600 mt-0.5">
-                      {besoins.eta}% {t("irrigation.effShort") || "eff."}
-                    </Text>
-                    {besoins.debitGoutteur > 0 && (
-                      <Text className="text-[10px] text-gray-400 mt-0.5">
-                        {besoins.debitGoutteur} L/h × {besoins.nbGoutteursParArbre} {t("irrigation.goutteur")}s/{plantUnit}
-                      </Text>
-                    )}
-                  </View>
-                </View>
-
-                <View className="flex-row items-start gap-2 bg-violet-50 border border-violet-100 px-2.5 py-2 rounded-2xl mb-2">
-                  <Text className="text-[13px] mt-0.5">🧪</Text>
-                  <View className="flex-1">
-                    <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
-                      <Text className="text-[12px] text-violet-700">
-                        <Text className="font-bold">θcc = {besoins.thetaCcDisplay ?? "—"}</Text>
-                        <Text className="text-violet-500"> cm³/cm³</Text>
-                      </Text>
-                      <Text className="text-[12px] text-violet-700">
-                        <Text className="font-bold">θpf = {besoins.thetaPfDisplay ?? "—"}</Text>
-                        <Text className="text-violet-500"> cm³/cm³</Text>
-                      </Text>
-                      <View className={`rounded-full px-2 py-0.5 ${
-                        besoins.thetaSource === "saxton_rawls" ? "bg-blue-100"
-                        : besoins.thetaSource === "mesure" ? "bg-green-100"
-                        : "bg-violet-100"
-                      }`}>
-                        <Text className={`text-[10px] font-semibold ${
-                          besoins.thetaSource === "saxton_rawls" ? "text-blue-700"
-                          : besoins.thetaSource === "mesure" ? "text-green-700"
-                          : "text-violet-500"
-                        }`}>
-                          {besoins.thetaSource === "saxton_rawls" ? "🔬 Saxton & Rawls"
-                           : besoins.thetaSource === "mesure" ? "✓ Mesure"
-                           : "FAO-56 std"}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                </View>
-
-                {/* ── Stock hydrique ── */}
-                {(() => {
-                  const isWarn = besoins.stockAlert === "warning";
-                  const isCrit = besoins.stockAlert === "critical";
-                  const bg     = isCrit ? "bg-red-50 border-red-200"
-                               : isWarn ? "bg-orange-50 border-orange-200"
-                               : "bg-emerald-50 border-emerald-100";
-                  const barClr = isCrit ? "bg-red-500" : isWarn ? "bg-orange-400" : "bg-emerald-500";
-                  const txtClr = isCrit ? "text-red-700" : isWarn ? "text-orange-700" : "text-emerald-700";
-                  const icon   = isCrit ? "alert-circle" : isWarn ? "warning" : "water";
-                  const iconClr= isCrit ? "#dc2626" : isWarn ? "#ea580c" : "#059669";
-                  const pct    = Math.max(0, Math.min(100, besoins.stockPct ?? 100));
-                  return (
-                    <View className={`border rounded-2xl px-2.5 py-2 mb-2 ${bg}`}>
-                      <View className="flex-row items-center gap-1.5 mb-1">
-                        <Ionicons name={icon} size={13} color={iconClr} />
-                        <Text className={`text-[11px] font-bold flex-1 ${txtClr}`}>
-                          {t("irrigation.stockSoil")} : {besoins.W_current?.toFixed(1)} mm / {besoins.W_cc?.toFixed(0)} mm
-                          {besoins.peff > 0 ? `  🌧 Peff=${besoins.peff?.toFixed(1)} mm` : ""}
-                          {isCrit ? `  ⚠ ${t("irrigation.criticalStock")}`
-                          : isWarn ? `  ⚠ ${t("irrigation.warnStock")}`
-                          : `  ✓ ${t("irrigation.sufficientReserve")}`}
-                        </Text>
-                      </View>
-                      <View className="h-2 bg-gray-200 rounded-full overflow-hidden mb-1">
-                        <View className={`h-full rounded-full ${barClr}`} style={{ width: `${pct}%` }} />
-                      </View>
-                      <Text className="text-[10px] text-gray-500">
-                        W_cc = {besoins.W_cc?.toFixed(0)} mm · seuil RFU = {besoins.W_seuil?.toFixed(0)} mm · W_pf = {besoins.W_pf_mm?.toFixed(0)} mm · stock = {besoins.W_current?.toFixed(1)} mm ({pct}% RU){besoins.rainRaw > 0 ? `  · 🌧 pluie = ${besoins.rainRaw?.toFixed(1)} mm → Peff = ${besoins.peff?.toFixed(1)} mm` : ""}
-                      </Text>
-                    </View>
-                  );
-                })()}
 
                 {/* ── Instruction vanne avec date exacte ── */}
-                <View className={`border p-2.5 rounded-2xl mb-2 ${
+                <View className={`border p-2.5 rounded-2xl mb-4 ${
                   besoins.isIrrigationDue ? "bg-blue-50 border-blue-200" : "bg-slate-50 border-slate-200"
                 }`}>
                   <View className="flex-row items-center gap-1.5 mb-1">
@@ -671,20 +561,6 @@ export default function IrrigationPage() {
                   </View>
                 </View>
 
-                {/* ── Programme FAO-56 ── */}
-                <View className="flex-row items-start gap-2 bg-violet-50 border border-violet-100 p-2.5 rounded-2xl mb-3">
-                  <Ionicons name="calendar-outline" size={15} color="#7c3aed" />
-                  <Text className="flex-1 text-[13px] leading-5 text-violet-700">
-                    RU = {besoins.ru} mm · RFU = {besoins.rfu} mm (p={besoins.pAdj}, z={besoins.z} m) · {t("irrigation.deficitLabel")} = {besoins.deficitMm} mm{besoins.deficitTotalM3 ? ` (${besoins.deficitTotalM3} m³)` : ""}.{" "}
-                    <Text className="font-bold">
-                      {t("irrigation.frequency")} : {t("irrigation.everyDays")} {besoins.frequenceJours} {t("irrigation.daysShort")}
-                    </Text>
-                    {` · ${t("irrigation.next")} : `}
-                    <Text className="font-bold">{fmtDateIrrig(besoins.dateProchaine, lang)}</Text>
-                    {besoins.joursAvantIrrig > 0 ? ` (J+${besoins.joursAvantIrrig}).` : ` (${t("common.today").toLowerCase()}).`}
-                  </Text>
-                </View>
-
                 <TouchableOpacity
                   className="bg-emerald-600 rounded-2xl py-4 items-center"
                   onPress={handleFaitPress}
@@ -693,6 +569,17 @@ export default function IrrigationPage() {
                   <Text className="text-[16px] font-bold text-white">
                     {t("irrigation.done") || "Fait"} ✓
                   </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  className="flex-row items-center justify-center gap-1 pt-3"
+                  onPress={() => setActiveTab("details")}
+                  activeOpacity={0.7}
+                >
+                  <Text className="text-[12px] font-semibold text-gray-400">
+                    {t("irrigation.tab_details")}
+                  </Text>
+                  <Ionicons name="arrow-forward" size={13} color="#9ca3af" />
                 </TouchableOpacity>
               </View>
             )}
@@ -726,8 +613,146 @@ export default function IrrigationPage() {
                 </View>
               );
             })()}
+          </>
+        )}
 
-            {selectedCulture && (
+        {activeTab === "details" && (
+          <View>
+            {!selectedCulture ? (
+              <View className="bg-white rounded-3xl items-center py-12 shadow-sm elevation-1">
+                <Text className="text-5xl mb-3">🧪</Text>
+                <Text className="text-[15px] text-gray-400 italic">
+                  {t("irrigation.selectCulture")}
+                </Text>
+              </View>
+            ) : (
+              <View className="bg-white rounded-3xl p-5 mb-3 shadow-sm elevation-2">
+                <View className="flex-row items-center bg-slate-50 rounded-2xl p-2.5 mb-3">
+                  {[
+                    { label: `ET₀${besoins.sourceRegion ? ` (${selectedCulture.region})` : ""}`, val: besoins.et0, unit: "mm/j", color: "text-blue-600" },
+                    { label: besoins.kcLabel || "Kc (FAO-56)", val: besoins.kc, unit: kcStade || moisActuel, color: "text-violet-600", loading: loadingKc },
+                    { label: "ETc",          val: besoins.etc, unit: "mm/j", color: "text-green-600" },
+                    { label: t("irrigation.rfuSoil") || "RFU sol", val: besoins.rfu, unit: "mm", color: "text-violet-600" },
+                  ].map((item, i, arr) => (
+                    <React.Fragment key={item.label}>
+                      <View className="flex-1 items-center">
+                        <Text className="text-[10px] text-gray-500 mb-1 text-center">{item.label}</Text>
+                        {item.loading
+                          ? <ActivityIndicator size="small" color="#7c3aed" style={{ marginVertical: 4 }} />
+                          : <Text className={`text-[18px] font-bold ${item.color}`}>{item.val}</Text>
+                        }
+                        <Text className="text-[10px] text-gray-400 mt-0.5">{item.unit}</Text>
+                      </View>
+                      {i < arr.length - 1 && <View className="w-px h-9 bg-gray-200" />}
+                    </React.Fragment>
+                  ))}
+                </View>
+
+                <Text className="text-[11px] text-gray-400 mb-3">
+                  {t("irrigation.etcTheoretical") || "ETc théorique"}: {besoins.eauTheoriqueMm} mm
+                  {" · "}{t("irrigation.losses") || "pertes"}: {besoins.perteMm} mm ({besoins.pourcentagePerte}%)
+                  {besoins.volumeLitres
+                    ? ` · ${besoins.volumeLitres.toLocaleString("fr-FR")} L ${t("irrigation.onSurface") || "sur"} ${besoins.surface} m²`
+                    : ""}
+                  {besoins.debitGoutteur > 0
+                    ? ` · ${besoins.debitGoutteur} L/h × ${besoins.nbGoutteursParArbre} ${t("irrigation.goutteur")}s/${plantUnit}`
+                    : ""}
+                  {" · "}{t("irrigation.totalFlow") || "Débit total"}: {besoins.debitM3h} m³/h ({fmtTempsSession(besoins)}, {besoins.eta}% {t("irrigation.effShort") || "eff."})
+                </Text>
+
+                <View className="flex-row items-start gap-2 bg-violet-50 border border-violet-100 px-2.5 py-2 rounded-2xl mb-3">
+                  <Text className="text-[13px] mt-0.5">🧪</Text>
+                  <View className="flex-1">
+                    <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
+                      <Text className="text-[12px] text-violet-700">
+                        <Text className="font-bold">θcc = {besoins.thetaCcDisplay ?? "—"}</Text>
+                        <Text className="text-violet-500"> cm³/cm³</Text>
+                      </Text>
+                      <Text className="text-[12px] text-violet-700">
+                        <Text className="font-bold">θpf = {besoins.thetaPfDisplay ?? "—"}</Text>
+                        <Text className="text-violet-500"> cm³/cm³</Text>
+                      </Text>
+                      <View className={`rounded-full px-2 py-0.5 ${
+                        besoins.thetaSource === "saxton_rawls" ? "bg-blue-100"
+                        : besoins.thetaSource === "mesure" ? "bg-green-100"
+                        : "bg-violet-100"
+                      }`}>
+                        <Text className={`text-[10px] font-semibold ${
+                          besoins.thetaSource === "saxton_rawls" ? "text-blue-700"
+                          : besoins.thetaSource === "mesure" ? "text-green-700"
+                          : "text-violet-500"
+                        }`}>
+                          {besoins.thetaSource === "saxton_rawls" ? "🔬 Saxton & Rawls"
+                           : besoins.thetaSource === "mesure" ? "✓ Mesure"
+                           : "FAO-56 std"}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+
+                {/* ── Stock hydrique ── */}
+                {(() => {
+                  const isWarn = besoins.stockAlert === "warning";
+                  const isCrit = besoins.stockAlert === "critical";
+                  const bg     = isCrit ? "bg-red-50 border-red-200"
+                               : isWarn ? "bg-orange-50 border-orange-200"
+                               : "bg-emerald-50 border-emerald-100";
+                  const barClr = isCrit ? "bg-red-500" : isWarn ? "bg-orange-400" : "bg-emerald-500";
+                  const txtClr = isCrit ? "text-red-700" : isWarn ? "text-orange-700" : "text-emerald-700";
+                  const icon   = isCrit ? "alert-circle" : isWarn ? "warning" : "water";
+                  const iconClr= isCrit ? "#dc2626" : isWarn ? "#ea580c" : "#059669";
+                  const pct    = Math.max(0, Math.min(100, besoins.stockPct ?? 100));
+                  return (
+                    <View className={`border rounded-2xl px-2.5 py-2 mb-3 ${bg}`}>
+                      <View className="flex-row items-center gap-1.5 mb-1">
+                        <Ionicons name={icon} size={13} color={iconClr} />
+                        <Text className={`text-[11px] font-bold flex-1 ${txtClr}`}>
+                          {t("irrigation.stockSoil")} : {besoins.W_current?.toFixed(1)} mm / {besoins.W_cc?.toFixed(0)} mm
+                          {besoins.peff > 0 ? `  🌧 Peff=${besoins.peff?.toFixed(1)} mm` : ""}
+                          {isCrit ? `  ⚠ ${t("irrigation.criticalStock")}`
+                          : isWarn ? `  ⚠ ${t("irrigation.warnStock")}`
+                          : `  ✓ ${t("irrigation.sufficientReserve")}`}
+                        </Text>
+                      </View>
+                      <View className="h-2 bg-gray-200 rounded-full overflow-hidden mb-1">
+                        <View className={`h-full rounded-full ${barClr}`} style={{ width: `${pct}%` }} />
+                      </View>
+                      <Text className="text-[10px] text-gray-500">
+                        W_cc = {besoins.W_cc?.toFixed(0)} mm · seuil RFU = {besoins.W_seuil?.toFixed(0)} mm · W_pf = {besoins.W_pf_mm?.toFixed(0)} mm · stock = {besoins.W_current?.toFixed(1)} mm ({pct}% RU){besoins.rainRaw > 0 ? `  · 🌧 pluie = ${besoins.rainRaw?.toFixed(1)} mm → Peff = ${besoins.peff?.toFixed(1)} mm` : ""}
+                      </Text>
+                    </View>
+                  );
+                })()}
+
+                {/* ── Programme FAO-56 ── */}
+                <View className="flex-row items-start gap-2 bg-violet-50 border border-violet-100 p-2.5 rounded-2xl">
+                  <Ionicons name="calendar-outline" size={15} color="#7c3aed" />
+                  <Text className="flex-1 text-[13px] leading-5 text-violet-700">
+                    RU = {besoins.ru} mm · RFU = {besoins.rfu} mm (p={besoins.pAdj}, z={besoins.z} m) · {t("irrigation.deficitLabel")} = {besoins.deficitMm} mm{besoins.deficitTotalM3 ? ` (${besoins.deficitTotalM3} m³)` : ""}.{" "}
+                    <Text className="font-bold">
+                      {t("irrigation.frequency")} : {t("irrigation.everyDays")} {besoins.frequenceJours} {t("irrigation.daysShort")}
+                    </Text>
+                    {` · ${t("irrigation.next")} : `}
+                    <Text className="font-bold">{fmtDateIrrig(besoins.dateProchaine, lang)}</Text>
+                    {besoins.joursAvantIrrig > 0 ? ` (J+${besoins.joursAvantIrrig}).` : ` (${t("common.today").toLowerCase()}).`}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+        )}
+
+        {activeTab === "chart" && (
+          <View>
+            {!selectedCulture ? (
+              <View className="bg-white rounded-3xl items-center py-12 shadow-sm elevation-1">
+                <Text className="text-5xl mb-3">📈</Text>
+                <Text className="text-[15px] text-gray-400 italic">
+                  {t("irrigation.selectCulture")}
+                </Text>
+              </View>
+            ) : (
               <>
                 <View className="bg-white rounded-3xl p-4 mb-3 shadow-sm elevation-1">
                   <DepletionCurveChart
@@ -748,8 +773,7 @@ export default function IrrigationPage() {
                 </View>
               </>
             )}
-
-          </>
+          </View>
         )}
 
         {activeTab === "history" && (

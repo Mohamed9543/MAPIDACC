@@ -23,7 +23,7 @@ export function useIrrigationSession({
   const [completedNeeds,      setCompletedNeeds]      = useState(null);
   const [etcHistoryKey,       setEtcHistoryKey]       = useState(0);
   const [cultureModalVisible, setCultureModalVisible] = useState(false);
-  const [activeTab,           setActiveTab]           = useState("needs");
+  const [activeTab,           setActiveTab]           = useState("status");
   const [exporting,           setExporting]           = useState(false);
   const [exportingPDF,        setExportingPDF]        = useState(false);
   const [rainReduction,       setRainReduction]       = useState(0);
@@ -117,7 +117,7 @@ export function useIrrigationSession({
         const debitLhVal  = item.debit || (item.debitMmh ? item.debitMmh * surface : 1000);
         const debitM3hVal = (debitLhVal / 1000).toFixed(3);
         return [
-          new Date(item.date).toLocaleDateString({ fr: "fr-FR", en: "en-US", ar: "ar", tr: "tr-TR" }[lang] || "fr-FR"),
+          new Date(item.date).toLocaleDateString({ fr: "fr-FR", en: "en-US", ar: "ar", tn: "ar", tr: "tr-TR" }[lang] || "fr-FR"),
           item.nom || culture?.nom || item.cultureId?.nom || "—",
           culture?.parcelle || "—",
           item.mode || "—",
