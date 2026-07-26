@@ -465,47 +465,32 @@ export default function IrrigationPage() {
                   ))}
                 </View>
 
-                <View className="flex-row justify-between items-start mb-3">
-                  <View className="flex-1">
-                    <Text className="text-[13px] text-gray-500 mb-1">
-                      {t("irrigation.volumeToApply") || "Volume à apporter"}
+                <View className="mb-3">
+                  <Text className="text-[13px] text-gray-500 mb-1">
+                    {t("irrigation.volumeToApply") || "Volume à apporter"}
+                  </Text>
+                  <Text className="text-[42px] font-bold text-green-600 leading-[46px]">
+                    {besoins.eauM3}{" "}
+                    <Text className="text-[20px] font-semibold text-green-600">m³</Text>
+                  </Text>
+                  {besoins.volumeM3Ha && (
+                    <Text className="text-[25px] font-bold text-teal-600 leading-[42px] mt-0.5">
+                      ≈ {besoins.volumeM3Ha}{" "}
+                      <Text className="text-[18px] font-semibold text-teal-600">m³/ha</Text>
                     </Text>
-                    <Text className="text-[42px] font-bold text-green-600 leading-[46px]">
-                      {besoins.eauM3}{" "}
-                      <Text className="text-[20px] font-semibold text-green-600">m³</Text>
+                  )}
+                  <Text className="text-[11px] text-gray-400 mt-1">
+                    {t("irrigation.etcTheoretical") || "ETc théorique"}: {besoins.eauTheoriqueMm} mm
+                    {" · "}{t("irrigation.losses") || "pertes"}: {besoins.perteMm} mm ({besoins.pourcentagePerte}%)
+                  </Text>
+                  {besoins.litresParArbre && (
+                    <Text className="text-[11px] text-green-600 mt-1">
+                      ≈ {besoins.litresParArbre} L/{plantUnit}
+                      {besoins.volumeLitres
+                        ? ` · ${besoins.volumeLitres.toLocaleString("fr-FR")} L ${t("irrigation.onSurface") || "sur"} ${besoins.surface} m²`
+                        : ""}
                     </Text>
-                    {besoins.volumeM3Ha && (
-                      <Text className="text-[25px] font-bold text-teal-600 leading-[42px] mt-0.5">
-                        ≈ {besoins.volumeM3Ha}{" "}
-                        <Text className="text-[18px] font-semibold text-teal-600">m³/ha</Text>
-                      </Text>
-                    )}
-                    <Text className="text-[11px] text-gray-400 mt-1">
-                      {t("irrigation.etcTheoretical") || "ETc théorique"}: {besoins.eauTheoriqueMm} mm
-                      {" · "}{t("irrigation.losses") || "pertes"}: {besoins.perteMm} mm ({besoins.pourcentagePerte}%)
-                    </Text>
-                    {besoins.litresParArbre && (
-                      <Text className="text-[11px] text-green-600 mt-1">
-                        ≈ {besoins.litresParArbre} L/{plantUnit}
-                        {besoins.volumeLitres
-                          ? ` · ${besoins.volumeLitres.toLocaleString("fr-FR")} L ${t("irrigation.onSurface") || "sur"} ${besoins.surface} m²`
-                          : ""}
-                      </Text>
-                    )}
-                  </View>
-                  <View className="items-end">
-                    <Text className="text-[12px] text-gray-500 mb-1">{t("irrigation.totalFlow") || "Débit total"}</Text>
-                    <Text className="text-[14px] font-semibold text-gray-700 mt-0.5">{besoins.debitM3h} m³/h</Text>
-                    <Text className="text-[14px] font-semibold text-gray-700 mt-0.5">{fmtTempsSession(besoins)}</Text>
-                    <Text className="text-[14px] font-semibold text-green-600 mt-0.5">
-                      {besoins.eta}% {t("irrigation.effShort") || "eff."}
-                    </Text>
-                    {besoins.debitGoutteur > 0 && (
-                      <Text className="text-[10px] text-gray-400 mt-0.5">
-                        {besoins.debitGoutteur} L/h × {besoins.nbGoutteursParArbre} {t("irrigation.goutteur")}s/{plantUnit}
-                      </Text>
-                    )}
-                  </View>
+                  )}
                 </View>
 
                 <View className="flex-row items-start gap-2 bg-violet-50 border border-violet-200 px-2.5 py-2 rounded-xl mb-2">
