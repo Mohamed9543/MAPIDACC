@@ -14,6 +14,7 @@ const INITIAL_MESSAGES = {
   en: "🌿 Hello! How can I help you?",
   ar: "🌿 أهلاً! كيف يمكنني مساعدتك؟",
   tr: "🌿 Merhaba! Size nasıl yardımcı olabilirim?",
+  tn: "🌿 أهلا بيك! كيفاش نجم نعاونك؟",
 };
 
 // IDs of messages to exclude from history sent to the backend
@@ -77,6 +78,7 @@ export function useAIChat({ speakText, setIsSpeaking, detectSpeechLang, setTtsLa
   // ── Text helpers ─────────────────────────────────────────────────────────
   const getLoadingText = useCallback(() => t({
     ar: "جاري التحليل...", en: "Analyzing...", tr: "Analiz ediliyor...", fr: "Analyse...",
+    tn: "قاعد يحلل...",
   }), [t]);
 
   const getErrorText = useCallback((type = "connection") => {
@@ -85,12 +87,14 @@ export function useAIChat({ speakText, setIsSpeaking, detectSpeechLang, setTtsLa
       en: "⚠️ Service overloaded. Please retry in a few seconds.",
       ar: "⚠️ الخدمة مشغولة. أعد المحاولة.",
       tr: "⚠️ Servis meşgul. Lütfen tekrar deneyin.",
+      tn: "⚠️ الخدمة مشغولة. عاود جرّب بعد شوية.",
     });
     return t({
       fr: "❌ Erreur de connexion. Vérifiez votre réseau.",
       en: "❌ Connection error. Check your network.",
       ar: "❌ خطأ في الاتصال. تحقق من شبكتك.",
       tr: "❌ Bağlantı hatası. Ağınızı kontrol edin.",
+      tn: "❌ خطأ في الاتصال. تأكد من شبكتك.",
     });
   }, [t]);
 
@@ -129,8 +133,9 @@ export function useAIChat({ speakText, setIsSpeaking, detectSpeechLang, setTtsLa
         surface:        b.surface,
         debitM3h:       b.debitM3h,
         temps:          b.temps,
-        tempsParJour:   b.tempsParJour,
-        dureeSession:   b.temps > 720 && b.tempsParJour > 0 ? b.tempsParJour : b.temps,
+        // Toujours la durée totale réelle — doit correspondre au volumeM3 envoyé
+        // ci-dessus, jamais une durée "par jour" pour un volume qui est la dose totale.
+        dureeSession:   b.temps,
         eta:            b.eta,
         frequenceJours: b.frequenceJours,
         deficitMm:      b.deficitMm,
@@ -150,6 +155,7 @@ export function useAIChat({ speakText, setIsSpeaking, detectSpeechLang, setTtsLa
           city:           "Tunis",
           history,
           irrigationData: irrigationData.length > 0 ? irrigationData : undefined,
+          appLanguage:    language,
         }),
         timeoutMs: 90000,
       });
@@ -164,7 +170,7 @@ export function useAIChat({ speakText, setIsSpeaking, detectSpeechLang, setTtsLa
         const serverMsg  = data?.error || data?.message;
         const displayMsg = serverMsg
           ? `⚠️ ${serverMsg}`
-          : t({ fr: "⚠️ Erreur serveur. Réessayez.", en: "⚠️ Server error. Retry.", ar: "⚠️ خطأ في الخادم. أعد المحاولة.", tr: "⚠️ Sunucu hatası. Tekrar dene." });
+          : t({ fr: "⚠️ Erreur serveur. Réessayez.", en: "⚠️ Server error. Retry.", ar: "⚠️ خطأ في الخادم. أعد المحاولة.", tr: "⚠️ Sunucu hatası. Tekrar dene.", tn: "⚠️ خطأ في السيرفر. عاود جرّب." });
         setMessages((prev) => [...prev, { id: "err-" + Date.now(), role: "assistant", text: displayMsg }]);
         return;
       }
@@ -189,7 +195,7 @@ export function useAIChat({ speakText, setIsSpeaking, detectSpeechLang, setTtsLa
       console.error("❌ [sendMessage]", err.message);
       const isTimeout = err?.name === "AbortError" || err?.name === "TimeoutError";
       const errMsg = isTimeout
-        ? t({ fr: "⏳ Serveur en démarrage. Réessayez dans quelques secondes.", en: "⏳ Server starting up. Please retry in a few seconds.", ar: "⏳ الخادم يبدأ. أعد المحاولة.", tr: "⏳ Sunucu başlıyor. Lütfen tekrar deneyin." })
+        ? t({ fr: "⏳ Serveur en démarrage. Réessayez dans quelques secondes.", en: "⏳ Server starting up. Please retry in a few seconds.", ar: "⏳ الخادم يبدأ. أعد المحاولة.", tr: "⏳ Sunucu başlıyor. Lütfen tekrar deneyin.", tn: "⏳ السيرفر قاعد يبدا. عاود جرّب بعد شوية." })
         : getErrorText("connection");
       setMessages((prev) => [...prev, { id: "err-" + Date.now(), role: "assistant", text: errMsg }]);
     } finally {

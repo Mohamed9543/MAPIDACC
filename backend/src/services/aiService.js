@@ -343,7 +343,8 @@ async function buildUserContext(userId, userCity = 'Tunis', irrigationOverrides 
             const volPart   = vol > 0
               ? ` → Volume dose: ${vol} m³ (temps réel app, ${live.surface} m²)`
               : ` → Volume dose: 0 m³ (réserve sol suffisante)`;
-            // Durée d'ouverture de vanne (journalière si session > 12h)
+            // Durée d'ouverture de vanne — doit correspondre au volume total ci-dessus,
+            // jamais une durée "par jour" alors que le volume est la dose totale.
             const dureeMin  = live.dureeSession ?? live.temps ?? 0;
             const dureeH    = Math.floor(dureeMin / 60);
             const dureeM    = dureeMin % 60;
@@ -351,7 +352,7 @@ async function buildUserContext(userId, userCity = 'Tunis', irrigationOverrides 
               ? `${dureeH}h${dureeM > 0 ? String(dureeM).padStart(2, '0') : ''}`
               : `${dureeMin} min`;
             const dureePart = dureeMin > 0
-              ? ` | Durée d'ouverture vanne: ${dureeFmt}${live.temps > 720 ? '/jour' : ''} à ${live.debitM3h} m³/h`
+              ? ` | Durée d'ouverture vanne: ${dureeFmt} à ${live.debitM3h} m³/h`
               : '';
             return `• ${c.nom}: ET₀=${live.et0} mm/j × Kc=${live.kc} = ETc=${live.etc} mm/j${volPart}${dureePart} | Mode: ${mode} η=${live.eta}%${freqPart}${soilPart}`;
           }
@@ -374,20 +375,22 @@ async function buildUserContext(userId, userCity = 'Tunis', irrigationOverrides 
           const volumePart = volumeM3 !== null
             ? ` → Volume dose: ${volumeM3} m³ (bilan hydrique FAO-56, ${c.surface} m²)`
             : ` → Volume dose: NON DISPONIBLE — consulter page Irrigation`;
-          // Calcul durée vanne depuis les paramètres de la culture
+          // Calcul durée vanne depuis les paramètres de la culture — DOIT utiliser
+          // le même volume (volResult.eauMm, déficit total) que volumePart ci-dessus,
+          // jamais l'ETc d'une seule journée, sinon durée et volume ne correspondent plus.
           const debitGoutteur = parseFloat(c.debitGoutteur) || 0;
           const nbGoutteurs   = parseFloat(c.nbGoutteursParArbre) || 0;
           const nbArbres      = parseFloat(c.nombreArbres) || 0;
           const surface       = parseFloat(c.surface) || 1;
           const eta           = (effMap.find(([k]) => mode.toLowerCase().includes(k))?.[1] ?? 0.9);
           let dureePart = '';
-          if (debitGoutteur > 0 && nbGoutteurs > 0 && nbArbres > 0 && etc > 0) {
+          if (debitGoutteur > 0 && nbGoutteurs > 0 && nbArbres > 0 && volResult?.eauMm > 0) {
             const debitLH   = debitGoutteur * nbGoutteurs * nbArbres;
             const debitMmh  = debitLH / surface;
-            const totalMin  = Math.round((etc / eta / debitMmh) * 60);
+            const totalMin  = Math.round((volResult.eauMm / debitMmh) * 60);
             const hh = Math.floor(totalMin / 60), mm = totalMin % 60;
             const fmt = totalMin >= 60 ? `${hh}h${mm > 0 ? String(mm).padStart(2,'0') : ''}` : `${totalMin} min`;
-            dureePart = ` | Durée d'ouverture vanne: ${fmt}/jour à ${(debitLH/1000).toFixed(3)} m³/h`;
+            dureePart = ` | Durée d'ouverture vanne: ${fmt} à ${(debitLH/1000).toFixed(3)} m³/h`;
           }
           return `• ${c.nom}: ET₀=${et0} mm/j × Kc=${kc} = ETc=${etc} mm/j${volumePart}${dureePart} | Mode: ${mode} η=${effPct}%${freqPart}${soilPart}`;
         }).filter(Boolean).join('\n')

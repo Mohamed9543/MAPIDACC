@@ -56,13 +56,11 @@ const fmtTemps = (minutes) =>
     ? `${Math.floor(minutes / 60)}h${minutes % 60 > 0 ? String(minutes % 60).padStart(2, "0") : ""}`
     : `${minutes} min`;
 
-// Afficher la durée journalière si la session totale > 12h
-const fmtTempsSession = (besoins) => {
-  const total = besoins.temps;
-  const parJour = besoins.tempsParJour;
-  if (total > 720 && parJour > 0) return fmtTemps(parJour);
-  return fmtTemps(total);
-};
+// Durée réelle d'ouverture de vanne pour délivrer le volume affiché.
+// (Ne PAS substituer une durée "par jour" ici : le volume annoncé à côté
+// est le total de la dose — afficher une durée plus courte que celle
+// nécessaire pour ce volume induit l'utilisateur en erreur.)
+const fmtTempsSession = (besoins) => fmtTemps(besoins.temps);
 
 const fmtDate = (date, t, lang) => {
   try {

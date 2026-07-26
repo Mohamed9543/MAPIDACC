@@ -20,11 +20,9 @@ const fmtTemps = (minutes) =>
     ? `${Math.floor(minutes / 60)}h${minutes % 60 > 0 ? String(minutes % 60).padStart(2, '0') : ''}`
     : `${minutes} min`;
 
-// Afficher durée journalière si session totale > 12h
-const fmtTempsSession = (needs) => {
-  if (needs.temps > 720 && needs.tempsParJour > 0) return fmtTemps(needs.tempsParJour);
-  return fmtTemps(needs.temps);
-};
+// Durée réelle d'ouverture de vanne pour délivrer le volume affiché
+// (voir irrigation.jsx pour l'explication du retrait de la substitution "par jour").
+const fmtTempsSession = (needs) => fmtTemps(needs.temps);
 
 export default function HomeScreen() {
   const router          = useRouter();
