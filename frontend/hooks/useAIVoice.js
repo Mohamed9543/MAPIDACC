@@ -46,19 +46,49 @@ const AR_NUMBERS = {
   100:"مئة",200:"مئتان",1000:"ألف",
 };
 
+const AR_HUNDREDS = {
+  1:"مئة",2:"مئتان",3:"ثلاثمئة",4:"أربعمئة",5:"خمسمئة",
+  6:"ستمئة",7:"سبعمئة",8:"ثمانمئة",9:"تسعمئة",
+};
+
+function numToArabicUnder100(num) {
+  if (AR_NUMBERS[num] !== undefined) return AR_NUMBERS[num];
+  const tens = Math.floor(num / 10) * 10, ones = num % 10;
+  return `${AR_NUMBERS[ones]} و${AR_NUMBERS[tens]}`;
+}
+
+// Gère 0-9999 (années comme "2026" incluses) — au-delà, on laisse les chiffres tels quels.
 function numToArabic(n) {
   const num = parseInt(n, 10);
   if (isNaN(num)) return n;
-  if (AR_NUMBERS[num] !== undefined) return AR_NUMBERS[num];
-  if (num < 100) {
-    const tens = Math.floor(num / 10) * 10, ones = num % 10;
-    return `${AR_NUMBERS[ones]} و${AR_NUMBERS[tens]}`;
+  if (num < 100) return numToArabicUnder100(num);
+  if (num < 1000) {
+    const h = Math.floor(num / 100), rest = num % 100;
+    return AR_HUNDREDS[h] + (rest > 0 ? ` و${numToArabicUnder100(rest)}` : "");
+  }
+  if (num < 10000) {
+    const th = Math.floor(num / 1000), rest = num % 1000;
+    const thWord = th === 1 ? "ألف" : th === 2 ? "ألفين" : `${numToArabicUnder100(th)} آلاف`;
+    if (rest === 0) return thWord;
+    const restWord = rest < 100 ? numToArabicUnder100(rest)
+      : `${AR_HUNDREDS[Math.floor(rest / 100)]}${rest % 100 > 0 ? ` و${numToArabicUnder100(rest % 100)}` : ""}`;
+    return `${thWord} و${restWord}`;
   }
   return n;
 }
 
+// Noms de mois maghrébins/tunisiens (langue affichée) → équivalents standards,
+// bien mieux prononcés par les moteurs TTS entraînés surtout sur l'arabe standard.
+const AR_MONTHS_TO_MSA = [
+  [/جانفي/g, "يناير"], [/فيفري/g, "فبراير"], [/أفريل/g, "أبريل"],
+  [/ماي/g, "مايو"], [/جوان/g, "يونيو"], [/جويلية/g, "يوليو"],
+  [/أوت/g, "أغسطس"],
+];
+
 function prepareArabicTTS(text = "") {
-  return text
+  let text2 = text;
+  for (const [re, rep] of AR_MONTHS_TO_MSA) text2 = text2.replace(re, rep);
+  return text2
     .replace(/[ً-ٰٟ]/g, "")
     // Décimaux d'abord (41.19 → "واحد وأربعون فاصلة تسعة عشر"), sinon la partie
     // décimale serait lue comme un nombre entier séparé, sans "virgule" audible.
