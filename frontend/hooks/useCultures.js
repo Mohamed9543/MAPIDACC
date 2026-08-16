@@ -130,17 +130,19 @@ export function useCultures() {
       const result = await cultureService.deleteCulture(id);
       if (result.success) {
         setCultures((prev) => prev.filter((c) => c._id !== id));
-      } else {
-        Alert.alert(
-          t("common.errorTitle"),
-          result?.error || result?.message || t("cultures.modal.errorDelete"),
-        );
+        return true;
       }
+      Alert.alert(
+        t("common.errorTitle"),
+        result?.error || result?.message || t("cultures.modal.errorDelete"),
+      );
+      return false;
     } catch (e) {
       Alert.alert(
         t("common.errorTitle"),
         e?.message || t("cultures.modal.errorDelete"),
       );
+      return false;
     } finally {
       setDeletingId(null);
     }

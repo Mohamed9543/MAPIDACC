@@ -537,7 +537,7 @@ function SelectField({
 // ══════════════════════════════════════════════════════════════════════════════
 // CULTURE CARD (V1 + badge sol de V2)
 // ══════════════════════════════════════════════════════════════════════════════
-function CultureCard({ item, deletingId, onDelete, formatDate, t, typesSol, language }) {
+function CultureCard({ item, deletingId, onDelete, onEdit, formatDate, t, typesSol, language }) {
   const solData = (typesSol || []).find((sol) => sol.key === item.typeSol) || null;
 
   return (
@@ -673,19 +673,29 @@ function CultureCard({ item, deletingId, onDelete, formatDate, t, typesSol, lang
           {t("cultures.card.addedOn")} {formatDate(item.createdAt)}
         </Text>
       </View>
-      <Pressable
-        className={`ml-2 p-1.5 ${deletingId === item._id ? "opacity-40" : ""}`}
-        style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
-        onPress={() => onDelete(item._id)}
-        disabled={deletingId === item._id}
-        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-      >
-        {deletingId === item._id ? (
-          <ActivityIndicator size="small" color="#ef4444" />
-        ) : (
-          <Ionicons name="trash-outline" size={22} color="#ef4444" />
-        )}
-      </Pressable>
+      <View className="ml-2 items-center gap-3">
+        <Pressable
+          className="p-1.5"
+          style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
+          onPress={() => onEdit(item)}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <Ionicons name="create-outline" size={22} color="#2563eb" />
+        </Pressable>
+        <Pressable
+          className={`p-1.5 ${deletingId === item._id ? "opacity-40" : ""}`}
+          style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
+          onPress={() => onDelete(item._id)}
+          disabled={deletingId === item._id}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          {deletingId === item._id ? (
+            <ActivityIndicator size="small" color="#ef4444" />
+          ) : (
+            <Ionicons name="trash-outline" size={22} color="#ef4444" />
+          )}
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -753,8 +763,10 @@ export default function CulturesPage() {
   } = useCultures();
 
   const doConfirmedDelete = useCallback(async () => {
-    await _doConfirmedDelete();
-    showToast(t("cultures.errors.deleteSuccess"), "success");
+    const success = await _doConfirmedDelete();
+    if (success) {
+      showToast(t("cultures.errors.deleteSuccess"), "success");
+    }
   }, [_doConfirmedDelete, showToast, t]);
 
   // ── Form hook ────────────────────────────────────────────────────────────────
@@ -776,6 +788,8 @@ export default function CulturesPage() {
     setNewCulture,
     fieldErrors,
     setFieldErrors,
+    editingId,
+    openEditModal,
     handleNomSelect,
     handleVarieteSelect,
     validateStep1,
@@ -783,9 +797,12 @@ export default function CulturesPage() {
     addCulture,
     resetForm,
   } = useCultureForm({
-    onSuccess: () => {
+    onSuccess: ({ mode } = {}) => {
       loadCultures();
-      showToast(t("cultures.modal.successAdd"), "success");
+      showToast(
+        mode === "edit" ? t("cultures.modal.successEdit") : t("cultures.modal.successAdd"),
+        "success"
+      );
     },
   });
 
@@ -805,13 +822,14 @@ export default function CulturesPage() {
         item={item}
         deletingId={deletingId}
         onDelete={deleteCulture}
+        onEdit={openEditModal}
         formatDate={formatDate}
         t={t}
         typesSol={TYPES_SOL}
         language={language}
       />
     ),
-    [deletingId, TYPES_SOL, language], // eslint-disable-line react-hooks/exhaustive-deps
+    [deletingId, TYPES_SOL, language, openEditModal], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   if (loading && cultures.length === 0) {
@@ -907,6 +925,7 @@ export default function CulturesPage() {
             <View className="rounded-t-3xl bg-green-700 px-5 pt-4 pb-3">
               <View className="flex-row items-center justify-between mb-2">
                 <Text className="text-lg font-bold text-white">
+                  {editingId ? `${t("cultures.modal.editTitle")} — ` : ""}
                   {step === 1
                     ? t("cultures.modal.step1Title")
                     : step === 2
@@ -921,10 +940,16 @@ export default function CulturesPage() {
               </View>
               <View className="flex-row items-center gap-1.5">
                 {[1, 2, 3].map((s) => (
-                  <View
+                  <TouchableOpacity
                     key={s}
-                    className={`h-1.5 flex-1 rounded-full ${s <= step ? "bg-white" : "bg-green-500"}`}
-                  />
+                    onPress={() => { setStep(s); setFieldErrors({}); }}
+                    className="flex-1"
+                    hitSlop={{ top: 8, bottom: 8 }}
+                  >
+                    <View
+                      className={`h-1.5 rounded-full ${s <= step ? "bg-white" : "bg-green-500"}`}
+                    />
+                  </TouchableOpacity>
                 ))}
                 <Text className="ml-1 text-[11px] font-semibold text-green-200">
                   {step}/3
@@ -1685,7 +1710,7 @@ export default function CulturesPage() {
                     <ActivityIndicator size="small" color="#fff" />
                   ) : (
                     <Text className="text-center text-sm font-bold text-white">
-                      {t("cultures.modal.addBtn")}
+                      {editingId ? t("common.save") : t("cultures.modal.addBtn")}
                     </Text>
                   )}
                 </TouchableOpacity>
